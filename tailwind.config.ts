@@ -9,6 +9,7 @@ const config: Config = {
         foreground: '#3A5238',
         sage: '#6D8B6A',
         tan: '#DCC2A0',
+        sale: '#D0021B',
       },
       fontFamily: {
         body: ['var(--font-nunito)', 'sans-serif'],

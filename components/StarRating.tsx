@@ -3,7 +3,8 @@ const STAR_PATH =
 
 /**
  * Estrellas + número de reseñas entre paréntesis.
- * Solo se muestra cuando hay reseñas reales (count > 0).
+ * Las estrellas se muestran siempre (5 por defecto); el número entre
+ * paréntesis solo cuando el producto tiene reviewCount definido.
  */
 export default function StarRating({
   rating,
@@ -14,14 +15,17 @@ export default function StarRating({
   count?: number;
   size?: 'md' | 'lg';
 }) {
-  if (!count || count <= 0 || rating === undefined) return null;
-
-  const value = Math.max(0, Math.min(5, rating));
+  const value = Math.max(0, Math.min(5, rating ?? 5));
+  const hasCount = !!count && count > 0;
   const star = size === 'lg' ? 'h-6 w-6' : 'h-5 w-5';
   const text = size === 'lg' ? 'text-lg' : 'text-base';
 
   return (
-    <div className="flex items-center gap-2" aria-label={`${value.toFixed(1)} de 5 estrellas, ${count} reseñas`}>
+    <div
+      className="flex items-center gap-2"
+      aria-label={hasCount ? `${value.toFixed(1)} de 5 estrellas, ${count} reseñas` : undefined}
+      aria-hidden={hasCount ? undefined : true}
+    >
       <div className="flex gap-0.5" aria-hidden="true">
         {[0, 1, 2, 3, 4].map((i) => {
           const fill = Math.max(0, Math.min(1, value - i)) * 100;
@@ -39,7 +43,11 @@ export default function StarRating({
           );
         })}
       </div>
-      <span className={`${text} opacity-80`} aria-hidden="true">({count})</span>
+      {hasCount && (
+        <span className={`${text} opacity-80`} aria-hidden="true">
+          ({count})
+        </span>
+      )}
     </div>
   );
 }
