@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import AddToCartButton from '@/components/AddToCartButton';
 import ProductCard from '@/components/ProductCard';
+import PriceTag from '@/components/PriceTag';
+import StarRating from '@/components/StarRating';
 import { allProducts, getProductByHandle, getRelatedProducts, getUnitPrice } from '@/lib/products';
 import { formatCLP } from '@/lib/format';
 
@@ -30,8 +32,9 @@ export default function ProductPage({ params }: { params: { handle: string } }) 
         </div>
         <div className="flex flex-col gap-6">
           <h1 className="text-3xl font-black">{product.title}</h1>
-          <div>
-            <p className="text-2xl font-black">{formatCLP(product.price)}</p>
+          <div className="flex flex-col gap-2">
+            <PriceTag product={product} size="lg" />
+            <StarRating rating={product.rating} count={product.reviewCount} size="lg" />
             {unitPrice !== null && (
               <p className="text-sm opacity-60">{formatCLP(unitPrice)} c/u (6 kg)</p>
             )}

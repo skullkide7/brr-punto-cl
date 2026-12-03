@@ -1,10 +1,10 @@
 'use client';
 
 import Image from 'next/image';
+import PriceTag from '@/components/PriceTag';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { allProducts } from '@/lib/products';
-import { formatCLP } from '@/lib/format';
 
 export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [query, setQuery] = useState('');
@@ -66,7 +66,7 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean; onCl
                 </div>
                 <div className="flex flex-col">
                   <span className="text-sm font-bold">{p.title}</span>
-                  <span className="text-sm font-black">{formatCLP(p.price)}</span>
+                  <PriceTag product={p} size="sm" />
                 </div>
               </Link>
             ))}

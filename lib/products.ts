@@ -7,7 +7,19 @@ export type Product = {
   descriptionHtml: string;
   price: number;
   image: string;
+  /** Valoración promedio real (1–5). Si no se define, no se muestran estrellas. */
+  rating?: number;
+  /** Cantidad real de reseñas. Si no se define o es 0, no se muestran estrellas. */
+  reviewCount?: number;
 };
+
+/** Porcentaje sobre el precio final que se muestra como precio anterior (tachado). */
+export const COMPARE_AT_MARKUP = 0.1;
+
+/** Precio anterior (tachado): precio final + 10%. */
+export function getCompareAtPrice(product: Product): number {
+  return Math.round(product.price * (1 + COMPARE_AT_MARKUP));
+}
 
 export type Collection = {
   handle: string;
