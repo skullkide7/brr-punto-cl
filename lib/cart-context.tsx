@@ -19,6 +19,14 @@ export type CartLine = {
   quantity: number;
 };
 
+// Lo que se guarda en el navegador: solo qué producto y cuántas unidades.
+// Precio, título e imagen se leen siempre del catálogo (lib/products.ts),
+// así cualquier cambio de precio se refleja de inmediato en carritos existentes.
+type StoredLine = {
+  handle: string;
+  quantity: number;
+};
+
 export type AppliedDiscount = {
   code: string;
   percentage: number;
@@ -47,7 +55,7 @@ const STORAGE_KEY = 'brr-cart';
 const DISCOUNT_STORAGE_KEY = 'brr-discount';
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>([]);
+  const [items, setItems] = useState<StoredLine[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [appliedDiscount, setAppliedDiscount] = useState<AppliedDiscount | null>(null);
@@ -56,17 +64,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       try {
-        // Normaliza carritos guardados antes: quita campos antiguos (variantId de Shopify)
-        // y toma la imagen actual (local) del catálogo.
-        const stored: CartLine[] = JSON.parse(raw);
-        setLines(
-          stored.flatMap((l) => {
-            const product = getProductByHandle(l.handle);
-            if (!product) return [];
-            return [
-              { handle: l.handle, title: l.title, price: l.price, image: product.image, quantity: l.quantity },
-            ];
-          })
+        // Acepta también carritos con el formato antiguo (con precio, imagen, variantId):
+        // solo se conserva handle y cantidad.
+        const stored: StoredLine[] = JSON.parse(raw);
+        setItems(
+          stored
+            .filter((l) => getProductByHandle(l.handle) && l.quantity > 0)
+            .map((l) => ({ handle: l.handle, quantity: l.quantity }))
         );
       } catch {
         // ignore malformed cart data
@@ -85,8 +89,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
-  }, [lines, hydrated]);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items, hydrated]);
+
+  const lines = useMemo<CartLine[]>(
+    () =>
+      items.flatMap((item) => {
+        const product = getProductByHandle(item.handle);
+        if (!product) return [];
+        return [
+          {
+            handle: product.handle,
+            title: product.title,
+            price: product.price,
+            image: product.image,
+            quantity: item.quantity,
+          },
+        ];
+      }),
+    [items]
+  );
 
   useEffect(() => {
     if (!hydrated) return;
@@ -101,29 +123,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   const addItem = useCallback((product: Product, quantity = 1) => {
-    setLines((prev) => {
+    setItems((prev) => {
       const existing = prev.find((l) => l.handle === product.handle);
       if (existing) {
         return prev.map((l) =>
           l.handle === product.handle ? { ...l, quantity: l.quantity + quantity } : l
         );
       }
-      return [
-        ...prev,
-        {
-          handle: product.handle,
-          title: product.title,
-          price: product.price,
-          image: product.image,
-          quantity,
-        },
-      ];
+      return [...prev, { handle: product.handle, quantity }];
     });
     setIsOpen(true);
   }, []);
 
   const updateQuantity = useCallback((handle: string, quantity: number) => {
-    setLines((prev) => {
+    setItems((prev) => {
       if (quantity <= 0) {
         return prev.filter((l) => l.handle !== handle);
       }
@@ -132,7 +145,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const removeItem = useCallback((handle: string) => {
-    setLines((prev) => prev.filter((l) => l.handle !== handle));
+    setItems((prev) => prev.filter((l) => l.handle !== handle));
   }, []);
 
   const applyDiscountCode = useCallback(async (code: string) => {
