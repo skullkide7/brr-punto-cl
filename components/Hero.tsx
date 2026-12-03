@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 const VIDEOS = [
   '/videos/hero-video-3.mp4',
-  'https://cdn.shopify.com/videos/c/vp/b1dfea31369b40d19f50c2dd1994c898/b1dfea31369b40d19f50c2dd1994c898.SD-480p-1.5Mbps-100667380.mp4',
-  'https://cdn.shopify.com/videos/c/vp/c46dc934bcd54879b079f2aa03a973ef/c46dc934bcd54879b079f2aa03a973ef.SD-480p-1.5Mbps-100631156.mp4',
+  '/videos/hero-video-2.mp4',
+  '/videos/hero-video-5.mp4',
   '/videos/hero-video-4.mp4',
 ];
 

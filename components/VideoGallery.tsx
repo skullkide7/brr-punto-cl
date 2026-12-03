@@ -1,7 +1,7 @@
 const videos = [
-  'https://cdn.shopify.com/videos/c/vp/9930312d0d02462daeade6e7cf70d3e8/9930312d0d02462daeade6e7cf70d3e8.HD-720p-1.6Mbps-100631374.mp4',
-  'https://cdn.shopify.com/videos/c/vp/c46dc934bcd54879b079f2aa03a973ef/c46dc934bcd54879b079f2aa03a973ef.HD-720p-4.5Mbps-100631156.mp4',
-  'https://cdn.shopify.com/videos/c/vp/1207f9fc427149a7b4c90ff6b9f7510c/1207f9fc427149a7b4c90ff6b9f7510c.HD-720p-4.5Mbps-100631154.mp4',
+  '/videos/gallery-1.mp4',
+  '/videos/gallery-2.mp4',
+  '/videos/gallery-3.mp4',
 ];
 
 export default function VideoGallery() {

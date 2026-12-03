@@ -175,7 +175,7 @@ export default function CheckoutPage() {
 
           <ul className="mt-10 flex flex-col gap-6">
             {lines.map((line) => (
-              <li key={line.variantId} className="flex items-center justify-between gap-4">
+              <li key={line.handle} className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <div className="relative h-20 w-20 shrink-0">
                     <div className="relative h-full w-full overflow-hidden rounded-xl border border-tan/60 bg-white">

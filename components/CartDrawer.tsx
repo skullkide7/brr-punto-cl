@@ -79,7 +79,7 @@ export default function CartDrawer() {
             <div className="flex-1 overflow-y-auto p-5">
               <ul className="flex flex-col gap-5">
                 {lines.map((line) => (
-                  <li key={line.variantId} className="flex gap-4 border-b border-tan/40 pb-5">
+                  <li key={line.handle} className="flex gap-4 border-b border-tan/40 pb-5">
                     <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl border border-tan/60 bg-white">
                       <Image src={line.image} alt={line.title} fill sizes="80px" className="object-contain" />
                     </div>
@@ -94,7 +94,7 @@ export default function CartDrawer() {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => removeItem(line.variantId)}
+                          onClick={() => removeItem(line.handle)}
                           aria-label="Quitar producto"
                           className="text-xs opacity-60 hover:opacity-100"
                         >
@@ -106,7 +106,7 @@ export default function CartDrawer() {
                           <button
                             type="button"
                             aria-label="Restar"
-                            onClick={() => updateQuantity(line.variantId, line.quantity - 1)}
+                            onClick={() => updateQuantity(line.handle, line.quantity - 1)}
                             className="h-6 w-6 text-sm font-bold"
                           >
                             -
@@ -115,7 +115,7 @@ export default function CartDrawer() {
                           <button
                             type="button"
                             aria-label="Sumar"
-                            onClick={() => updateQuantity(line.variantId, line.quantity + 1)}
+                            onClick={() => updateQuantity(line.handle, line.quantity + 1)}
                             className="h-6 w-6 text-sm font-bold"
                           >
                             +

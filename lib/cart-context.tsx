@@ -9,10 +9,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Product } from './products';
+import { Product, getProductByHandle } from './products';
 
 export type CartLine = {
-  variantId: string;
   handle: string;
   title: string;
   price: number;
@@ -36,8 +35,8 @@ type CartContextValue = {
   openCart: () => void;
   closeCart: () => void;
   addItem: (product: Product, quantity?: number) => void;
-  updateQuantity: (variantId: string, quantity: number) => void;
-  removeItem: (variantId: string) => void;
+  updateQuantity: (handle: string, quantity: number) => void;
+  removeItem: (handle: string) => void;
   applyDiscountCode: (code: string) => Promise<{ ok: boolean; error?: string }>;
   removeDiscount: () => void;
 };
@@ -57,7 +56,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       try {
-        setLines(JSON.parse(raw));
+        // Normaliza carritos guardados antes: quita campos antiguos (variantId de Shopify)
+        // y toma la imagen actual (local) del catálogo.
+        const stored: CartLine[] = JSON.parse(raw);
+        setLines(
+          stored.flatMap((l) => {
+            const product = getProductByHandle(l.handle);
+            if (!product) return [];
+            return [
+              { handle: l.handle, title: l.title, price: l.price, image: product.image, quantity: l.quantity },
+            ];
+          })
+        );
       } catch {
         // ignore malformed cart data
       }
@@ -92,16 +102,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((product: Product, quantity = 1) => {
     setLines((prev) => {
-      const existing = prev.find((l) => l.variantId === product.variantId);
+      const existing = prev.find((l) => l.handle === product.handle);
       if (existing) {
         return prev.map((l) =>
-          l.variantId === product.variantId ? { ...l, quantity: l.quantity + quantity } : l
+          l.handle === product.handle ? { ...l, quantity: l.quantity + quantity } : l
         );
       }
       return [
         ...prev,
         {
-          variantId: product.variantId,
           handle: product.handle,
           title: product.title,
           price: product.price,
@@ -113,17 +122,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setIsOpen(true);
   }, []);
 
-  const updateQuantity = useCallback((variantId: string, quantity: number) => {
+  const updateQuantity = useCallback((handle: string, quantity: number) => {
     setLines((prev) => {
       if (quantity <= 0) {
-        return prev.filter((l) => l.variantId !== variantId);
+        return prev.filter((l) => l.handle !== handle);
       }
-      return prev.map((l) => (l.variantId === variantId ? { ...l, quantity } : l));
+      return prev.map((l) => (l.handle === handle ? { ...l, quantity } : l));
     });
   }, []);
 
-  const removeItem = useCallback((variantId: string) => {
-    setLines((prev) => prev.filter((l) => l.variantId !== variantId));
+  const removeItem = useCallback((handle: string) => {
+    setLines((prev) => prev.filter((l) => l.handle !== handle));
   }, []);
 
   const applyDiscountCode = useCallback(async (code: string) => {
