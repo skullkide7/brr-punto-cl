@@ -4,6 +4,8 @@ import AddToCartButton from '@/components/AddToCartButton';
 import ProductCard from '@/components/ProductCard';
 import PriceTag from '@/components/PriceTag';
 import StarRating from '@/components/StarRating';
+import ReviewsList from '@/components/ReviewsList';
+import { getReviewSummary, getReviews } from '@/lib/reviews';
 import { allProducts, getProductByHandle, getRelatedProducts, getUnitPrice } from '@/lib/products';
 import { formatCLP } from '@/lib/format';
 
@@ -17,6 +19,8 @@ export default function ProductPage({ params }: { params: { handle: string } }) 
 
   const relatedProducts = getRelatedProducts(params.handle);
   const unitPrice = getUnitPrice(product);
+  const reviewSummary = getReviewSummary(product.handle);
+  const reviews = getReviews(product.handle);
 
   return (
     <>
@@ -34,7 +38,13 @@ export default function ProductPage({ params }: { params: { handle: string } }) 
           <h1 className="text-3xl font-black">{product.title}</h1>
           <div className="flex flex-col gap-2">
             <PriceTag product={product} size="lg" />
-            <StarRating rating={product.rating} count={product.reviewCount} size="lg" />
+            {reviewSummary ? (
+              <a href="#resenas" className="self-start">
+                <StarRating rating={reviewSummary.rating} count={reviewSummary.count} size="lg" />
+              </a>
+            ) : (
+              <StarRating size="lg" />
+            )}
             {unitPrice !== null && (
               <p className="text-sm opacity-60">{formatCLP(unitPrice)} c/u (6 kg)</p>
             )}
@@ -46,6 +56,8 @@ export default function ProductPage({ params }: { params: { handle: string } }) 
           />
         </div>
       </section>
+
+      <ReviewsList reviews={reviews} rating={reviewSummary?.rating ?? 5} />
 
       {relatedProducts.length > 0 && (
         <section className="mx-auto max-w-7xl px-6 pb-20">

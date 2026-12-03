@@ -8,10 +8,12 @@ import { useCart } from '@/lib/cart-context';
 import { CartIcon } from '@/components/Icons';
 import PriceTag from '@/components/PriceTag';
 import StarRating from '@/components/StarRating';
+import { getReviewSummary } from '@/lib/review-summary';
 
 export default function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const unitPrice = getUnitPrice(product);
+  const reviews = getReviewSummary(product.handle);
 
   return (
     <div className="flex flex-col gap-4 rounded-card border-2 border-tan p-6 transition-transform hover:-translate-y-1">
@@ -39,7 +41,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <Link href={`/products/${product.handle}`} className="flex flex-col gap-1">
         <h3 className="font-heading text-lg font-black leading-tight">{product.title}</h3>
         <PriceTag product={product} size="md" />
-        <StarRating rating={product.rating} count={product.reviewCount} />
+        <StarRating rating={reviews?.rating} count={reviews?.count} />
         {unitPrice !== null && (
           <p className="text-sm opacity-60">{formatCLP(unitPrice)} c/u (6 kg)</p>
         )}

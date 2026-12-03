@@ -7,10 +7,6 @@ export type Product = {
   descriptionHtml: string;
   price: number;
   image: string;
-  /** Valoración promedio real (1–5). Si no se define, no se muestran estrellas. */
-  rating?: number;
-  /** Cantidad real de reseñas. Si no se define o es 0, no se muestran estrellas. */
-  reviewCount?: number;
 };
 
 /** Porcentaje sobre el precio final que se muestra como precio anterior (tachado). */
