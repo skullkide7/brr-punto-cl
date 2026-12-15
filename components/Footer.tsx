@@ -59,15 +59,14 @@ export default function Footer() {
       <div className="border-t border-tan/40">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-3 px-4 py-4 text-xs opacity-70 md:grid-cols-3">
           <span>&copy; {new Date().getFullYear()} BRR</span>
-          <span className="text-center font-semibold">BRR &reg; Todos los derechos reservados.</span>
+          <span className="text-center font-semibold">
+            BRR &reg; Todos los derechos reservados. &middot; Página desarrollada por Delucco Ltda.
+          </span>
           <span className="text-right">
             <a href="#" className="underline">
               Términos y políticas
             </a>
           </span>
-        </div>
-        <div className="mx-auto max-w-6xl px-4 pb-4 text-center text-xs opacity-60">
-          Página desarrollada por Delucco Ltda.
         </div>
       </div>
     </footer>
