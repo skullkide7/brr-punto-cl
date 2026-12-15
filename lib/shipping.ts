@@ -48,13 +48,13 @@ export function quoteShipping(communeId: number, totalWeightKg: number): Shippin
   const rate: ShippingRate =
     zone.tipoEnvio === 'same_day'
       ? {
-          courierName: 'L&G Solutions',
+          courierName: 'BRR',
           serviceName: 'Despacho mismo día (Región Metropolitana)',
           price: priceWithIva(priceNet),
           days: 0,
         }
       : {
-          courierName: 'L&G Solutions',
+          courierName: 'BRR',
           serviceName: 'Despacho a regiones (día siguiente)',
           price: priceWithIva(priceNet),
           days: 1,
