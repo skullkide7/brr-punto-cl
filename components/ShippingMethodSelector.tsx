@@ -105,7 +105,9 @@ export default function ShippingMethodSelector({
                     <span className="block font-bold capitalize">
                       🚚 {rate.courierName} — {rate.serviceName}
                     </span>
-                    <span className="block opacity-60">{rate.days} día(s) hábil(es)</span>
+                    <span className="block opacity-60">
+                      {rate.days === 0 ? 'Entrega el mismo día' : `Entrega en ${rate.days} día(s) hábil(es)`}
+                    </span>
                   </span>
                 </span>
                 <span className="font-black">{formatCLP(rate.price)}</span>
