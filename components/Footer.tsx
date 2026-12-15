@@ -57,12 +57,12 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-tan/40">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-3 px-4 py-4 text-xs opacity-70 md:grid-cols-3">
-          <span>&copy; {new Date().getFullYear()} BRR</span>
-          <span className="text-center font-semibold">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-4 text-xs opacity-70 md:flex-row md:justify-between md:gap-4">
+          <span className="shrink-0">&copy; {new Date().getFullYear()} BRR</span>
+          <span className="whitespace-normal text-center font-semibold md:whitespace-nowrap">
             BRR &reg; Todos los derechos reservados. &middot; Página desarrollada por Delucco Ltda.
           </span>
-          <span className="text-right">
+          <span className="shrink-0 text-right">
             <a href="#" className="underline">
               Términos y políticas
             </a>
