@@ -137,8 +137,24 @@ export const collections: Collection[] = [
 
 export const allProducts: Product[] = collections.flatMap((c) => c.products);
 
+/**
+ * Productos que no aparecen en el catálogo, la portada ni el buscador.
+ * Solo se llega a ellos por su URL directa (p. ej. www.brr.cl/productos/demo).
+ */
+export const DEMO_PRODUCT: Product = {
+  handle: 'demo',
+  title: 'Producto de prueba BRR',
+  descriptionHtml:
+    '<p>Producto de prueba para verificar pagos y despachos. No corresponde a un producto real.</p>',
+  price: 1,
+  compareAtPrice: 1,
+  image: '/images/productos/brr-bent-6kg.png',
+};
+
+const hiddenProducts: Product[] = [DEMO_PRODUCT];
+
 export function getProductByHandle(handle: string): Product | undefined {
-  return allProducts.find((p) => p.handle === handle);
+  return allProducts.find((p) => p.handle === handle) ?? hiddenProducts.find((p) => p.handle === handle);
 }
 
 export function getCollectionByHandle(handle: string): Collection | undefined {

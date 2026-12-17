@@ -47,6 +47,7 @@ type CartContextValue = {
   removeItem: (handle: string) => void;
   applyDiscountCode: (code: string) => Promise<{ ok: boolean; error?: string }>;
   removeDiscount: () => void;
+  clearCart: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -148,6 +149,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((l) => l.handle !== handle));
   }, []);
 
+  const clearCart = useCallback(() => {
+    setItems([]);
+    setAppliedDiscount(null);
+  }, []);
+
   const applyDiscountCode = useCallback(async (code: string) => {
     try {
       const response = await fetch('/api/discounts/validate', {
@@ -191,6 +197,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     removeItem,
     applyDiscountCode,
     removeDiscount,
+    clearCart,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

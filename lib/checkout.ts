@@ -1,0 +1,243 @@
+import { randomBytes } from 'crypto';
+import { getRedis } from './redis';
+import { getProductByHandle, getProductWeightKg } from './products';
+import { getDiscountCode } from './discounts';
+import { quoteShipping } from './shipping';
+import { getZoneById } from './shipping-zones';
+import { recordOrder } from './orders';
+import { createLgOrder } from './lg-client';
+import { FLOW_STATUS, getFlowPaymentStatus } from './flow';
+
+export type CheckoutAddress = {
+  firstName: string;
+  lastName: string;
+  street: string;
+  number: string;
+  complement: string;
+  postalCode: string;
+  phone: string;
+};
+
+export type CheckoutLine = { handle: string; title: string; quantity: number; price: number };
+
+export type CheckoutStatus = 'pendiente' | 'pagado' | 'rechazado' | 'anulado';
+
+export type Checkout = {
+  id: string;
+  createdAt: string;
+  status: CheckoutStatus;
+  email: string;
+  address: CheckoutAddress;
+  communeId: number;
+  comuna: string;
+  region: string;
+  tipoEnvio: 'same_day' | 'regional';
+  lines: CheckoutLine[];
+  subtotal: number;
+  discountCode: string | null;
+  discountAmount: number;
+  shipping: number;
+  total: number;
+  weightKg: number;
+  flowToken?: string;
+  flowOrder?: number;
+  paidAt?: string;
+  /** true cuando ya se guardó en el registro de ventas (brr:orders). */
+  recorded?: boolean;
+  lg?: { codigoSeguimiento: string; urlSeguimiento: string; urlEtiquetaPdf: string; prueba?: boolean };
+  lgError?: string;
+};
+
+const key = (id: string) => `brr:checkout:${id}`;
+const lockKey = (id: string) => `brr:checkout-lock:${id}`;
+const TTL_SECONDS = 60 * 60 * 24 * 180;
+
+function requireRedis() {
+  const redis = getRedis();
+  if (!redis) throw new Error('El almacenamiento de pedidos (Redis) no está configurado en el servidor.');
+  return redis;
+}
+
+export async function getCheckout(id: string): Promise<Checkout | null> {
+  const redis = getRedis();
+  if (!redis) return null;
+  return (await redis.get<Checkout>(key(id))) ?? null;
+}
+
+async function saveCheckout(checkout: Checkout) {
+  await requireRedis().set(key(checkout.id), checkout, { ex: TTL_SECONDS });
+}
+
+export type CheckoutRequest = {
+  email: string;
+  communeId: number;
+  address: CheckoutAddress;
+  items: { handle: string; quantity: number }[];
+  discountCode?: string | null;
+};
+
+/**
+ * Arma el pedido con precios, descuento y envío calculados en el servidor
+ * (nunca se confía en los montos que manda el navegador) y lo guarda como pendiente.
+ */
+export async function buildCheckout(
+  req: CheckoutRequest
+): Promise<{ ok: true; checkout: Checkout } | { ok: false; error: string }> {
+  const zone = getZoneById(req.communeId);
+  if (!zone) return { ok: false, error: 'No despachamos a esa comuna.' };
+
+  const lines: CheckoutLine[] = [];
+  let weightKg = 0;
+  for (const item of req.items) {
+    const product = getProductByHandle(item.handle);
+    const quantity = Math.floor(Number(item.quantity));
+    if (!product || !Number.isFinite(quantity) || quantity <= 0) continue;
+    lines.push({ handle: product.handle, title: product.title, quantity, price: product.price });
+    weightKg += getProductWeightKg(product) * quantity;
+  }
+  if (lines.length === 0) return { ok: false, error: 'El carrito está vacío.' };
+
+  const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+
+  let discountCode: string | null = null;
+  let discountAmount = 0;
+  if (req.discountCode) {
+    const discount = await getDiscountCode(req.discountCode);
+    if (!discount) return { ok: false, error: 'El código de descuento ya no es válido. Quítalo e intenta de nuevo.' };
+    discountCode = discount.code;
+    discountAmount = Math.round((subtotal * discount.percentage) / 100);
+  }
+
+  const quote = quoteShipping(req.communeId, weightKg);
+  if (!quote.ok || quote.rates.length === 0) return { ok: false, error: 'No se pudo calcular el envío.' };
+  const shipping = quote.rates[0].price;
+
+  const a = req.address;
+  const checkout: Checkout = {
+    id: `BRR-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString('hex').toUpperCase()}`,
+    createdAt: new Date().toISOString(),
+    status: 'pendiente',
+    email: req.email.trim().toLowerCase(),
+    address: {
+      firstName: a.firstName.trim(),
+      lastName: a.lastName.trim(),
+      street: a.street.trim(),
+      number: a.number.trim(),
+      complement: a.complement.trim(),
+      postalCode: a.postalCode.trim(),
+      phone: a.phone.trim(),
+    },
+    communeId: zone.id,
+    comuna: zone.comuna,
+    region: zone.region,
+    tipoEnvio: zone.tipoEnvio,
+    lines,
+    subtotal,
+    discountCode,
+    discountAmount,
+    shipping,
+    total: subtotal - discountAmount + shipping,
+    weightKg,
+  };
+  await saveCheckout(checkout);
+  return { ok: true, checkout };
+}
+
+export async function attachFlowPayment(id: string, flowToken: string, flowOrder: number) {
+  const checkout = await getCheckout(id);
+  if (!checkout) return;
+  await saveCheckout({ ...checkout, flowToken, flowOrder });
+}
+
+/**
+ * Consulta a Flow el estado del pago y, si está pagado, registra la venta y
+ * crea el despacho en L&G. Es seguro llamarla varias veces (aviso de Flow y
+ * retorno del cliente llegan casi juntos): cada paso se hace una sola vez.
+ */
+export async function syncCheckoutWithFlow(token: string): Promise<Checkout | null> {
+  const payment = await getFlowPaymentStatus(token);
+  const checkout = await getCheckout(payment.commerceOrder);
+  if (!checkout) {
+    console.error('[flow] Pago para un pedido desconocido', payment.commerceOrder);
+    return null;
+  }
+
+  if (payment.status !== FLOW_STATUS.PAID) {
+    if (checkout.status === 'pendiente') {
+      const status: CheckoutStatus =
+        payment.status === FLOW_STATUS.REJECTED ? 'rechazado' : payment.status === FLOW_STATUS.CANCELED ? 'anulado' : 'pendiente';
+      if (status !== 'pendiente') await saveCheckout({ ...checkout, status });
+      return { ...checkout, status };
+    }
+    return checkout;
+  }
+
+  if (Math.round(Number(payment.amount)) !== checkout.total) {
+    console.error('[flow] Monto pagado no coincide', checkout.id, payment.amount, checkout.total);
+    return checkout;
+  }
+
+  if (checkout.recorded && checkout.lg) return checkout;
+
+  // Evita que dos llamadas simultáneas registren la venta dos veces.
+  const redis = requireRedis();
+  const gotLock = await redis.set(lockKey(checkout.id), '1', { nx: true, ex: 60 });
+  if (!gotLock) return checkout;
+
+  try {
+    let current: Checkout = (await getCheckout(checkout.id)) ?? checkout;
+    current = { ...current, status: 'pagado', paidAt: current.paidAt ?? new Date().toISOString() };
+
+    if (!current.recorded) {
+      await recordOrder({
+        customerEmail: current.email,
+        lines: current.lines.map((l) => ({ title: l.title, quantity: l.quantity, price: l.price })),
+        subtotal: current.subtotal,
+        discountCode: current.discountCode,
+        discountAmount: current.discountAmount,
+        shipping: current.shipping,
+        total: current.total,
+      });
+      current = { ...current, recorded: true };
+      await saveCheckout(current);
+    }
+
+    if (!current.lg) {
+      const a = current.address;
+      const result = await createLgOrder({
+        referencia: current.id,
+        destinatario: { nombre: `${a.firstName} ${a.lastName}`.trim(), telefono: a.phone, email: current.email },
+        direccion: {
+          calle: a.street,
+          numero: a.number,
+          depto: a.complement || undefined,
+          comuna: current.comuna,
+          region: current.region,
+        },
+        bultos: current.lines.reduce((sum, l) => sum + l.quantity, 0),
+        peso_kg: current.weightKg,
+        items: current.lines.map((l) => ({ sku: l.handle, descripcion: l.title, cantidad: l.quantity })),
+        tipo_envio: current.tipoEnvio,
+      });
+      if (result.ok) {
+        current = {
+          ...current,
+          lg: {
+            codigoSeguimiento: result.order.codigo_seguimiento,
+            urlSeguimiento: result.order.url_seguimiento,
+            urlEtiquetaPdf: result.order.url_etiqueta_pdf,
+            prueba: result.order.prueba,
+          },
+          lgError: undefined,
+        };
+      } else {
+        console.error('[lg] No se pudo crear el despacho', current.id, result);
+        current = { ...current, lgError: [result.error, ...(result.detalles ?? [])].join(' · ') };
+      }
+      await saveCheckout(current);
+    }
+    return current;
+  } finally {
+    await redis.del(lockKey(checkout.id));
+  }
+}

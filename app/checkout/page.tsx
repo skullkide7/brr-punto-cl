@@ -47,6 +47,8 @@ export default function CheckoutPage() {
   const [discountInput, setDiscountInput] = useState('');
   const [discountError, setDiscountError] = useState('');
   const [applyingDiscount, setApplyingDiscount] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState('');
   const total = subtotal - discountAmount + (shippingRate?.price ?? 0);
   const taxAmount = Math.round(total - total / 1.19);
 
@@ -62,6 +64,35 @@ export default function CheckoutPage() {
       return;
     }
     setDiscountInput('');
+  }
+
+  async function handlePay() {
+    if (!canPay || paying || communeId === null) return;
+    setPaying(true);
+    setPayError('');
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          communeId,
+          address,
+          items: lines.map((l) => ({ handle: l.handle, quantity: l.quantity })),
+          discountCode: appliedDiscount?.code ?? null,
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!data?.ok || !data.url) {
+        setPayError(data?.error ?? 'No se pudo iniciar el pago. Intenta nuevamente.');
+        setPaying(false);
+        return;
+      }
+      window.location.href = data.url;
+    } catch {
+      setPayError('No se pudo iniciar el pago. Revisa tu conexión e intenta nuevamente.');
+      setPaying(false);
+    }
   }
 
   const addressComplete =
@@ -155,12 +186,18 @@ export default function CheckoutPage() {
         <ShippingMethodSelector lines={lines} communeId={communeId} onSelect={setShippingRate} />
 
         <div>
-          <button type="button" disabled className="btn btn-primary w-full cursor-not-allowed opacity-50">
-            Continuar con el pago (próximamente)
+          <button
+            type="button"
+            onClick={handlePay}
+            disabled={!canPay || paying}
+            className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {paying ? 'Redirigiendo a Flow…' : 'Pagar ahora'}
           </button>
+          {payError && <p className="mt-3 text-center text-sm text-red-700">{payError}</p>}
           <p className="mt-4 text-center text-xs opacity-60">
             {canPay
-              ? 'El pago con Webpay y Mercado Pago se conectará aquí una vez configurados.'
+              ? 'Serás redirigido a Flow para pagar de forma segura con Webpay, tarjetas o transferencia.'
               : 'Completa el envío y tus datos de despacho para continuar con el pago.'}
           </p>
         </div>
