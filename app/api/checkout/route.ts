@@ -58,6 +58,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, url: payment.redirectUrl, pedido: checkout.id });
   } catch (err) {
     console.error('[flow] No se pudo crear el pago', checkout.id, err);
+    if (err instanceof Error && /userEmail/i.test(err.message)) {
+      return NextResponse.json(
+        { ok: false, error: 'Flow no aceptó tu correo electrónico. Revisa que esté bien escrito.' },
+        { status: 400 }
+      );
+    }
     return NextResponse.json({ ok: false, error: 'No se pudo iniciar el pago. Intenta nuevamente.' }, { status: 502 });
   }
 }
