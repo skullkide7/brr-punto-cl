@@ -7,6 +7,7 @@ import { getZoneById } from './shipping-zones';
 import { recordOrder } from './orders';
 import { createLgOrder } from './lg-client';
 import { FLOW_STATUS, getFlowPaymentStatus } from './flow';
+import { emailConfigured, sendOrderConfirmation } from './email';
 
 export type CheckoutAddress = {
   firstName: string;
@@ -46,6 +47,9 @@ export type Checkout = {
   recorded?: boolean;
   lg?: { codigoSeguimiento: string; urlSeguimiento: string; urlEtiquetaPdf: string; prueba?: boolean };
   lgError?: string;
+  /** true cuando ya se envió el correo de confirmación al cliente. */
+  emailSent?: boolean;
+  emailError?: string;
 };
 
 const key = (id: string) => `brr:checkout:${id}`;
@@ -177,7 +181,7 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
     return checkout;
   }
 
-  if (checkout.recorded && checkout.lg) return checkout;
+  if (checkout.recorded && checkout.lg && (checkout.emailSent || !emailConfigured())) return checkout;
 
   // Evita que dos llamadas simultáneas registren la venta dos veces.
   const redis = requireRedis();
@@ -233,6 +237,18 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
       } else {
         console.error('[lg] No se pudo crear el despacho', current.id, result);
         current = { ...current, lgError: [result.error, ...(result.detalles ?? [])].join(' · ') };
+      }
+      await saveCheckout(current);
+    }
+
+    // Va después de L&G para incluir el enlace de seguimiento en el correo.
+    if (!current.emailSent && emailConfigured()) {
+      const sent = await sendOrderConfirmation(current).catch((err: Error) => ({ ok: false, error: err.message }));
+      if (sent.ok) {
+        current = { ...current, emailSent: true, emailError: undefined };
+      } else {
+        console.error('[email] No se pudo enviar la confirmación', current.id, sent.error);
+        current = { ...current, emailError: sent.error };
       }
       await saveCheckout(current);
     }
