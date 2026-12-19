@@ -42,7 +42,8 @@ type CartContextValue = {
   total: number;
   openCart: () => void;
   closeCart: () => void;
-  addItem: (product: Product, quantity?: number) => void;
+  /** Agrega al carrito. Abre el panel lateral salvo que se pase { openCart: false }. */
+  addItem: (product: Product, quantity?: number, options?: { openCart?: boolean }) => void;
   updateQuantity: (handle: string, quantity: number) => void;
   removeItem: (handle: string) => void;
   applyDiscountCode: (code: string) => Promise<{ ok: boolean; error?: string }>;
@@ -123,7 +124,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addItem = useCallback((product: Product, quantity = 1) => {
+  const addItem = useCallback((product: Product, quantity = 1, options?: { openCart?: boolean }) => {
     setItems((prev) => {
       const existing = prev.find((l) => l.handle === product.handle);
       if (existing) {
@@ -133,7 +134,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, { handle: product.handle, quantity }];
     });
-    setIsOpen(true);
+    if (options?.openCart !== false) setIsOpen(true);
   }, []);
 
   const updateQuantity = useCallback((handle: string, quantity: number) => {

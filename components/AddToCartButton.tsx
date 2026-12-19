@@ -11,7 +11,8 @@ export default function AddToCartButton({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
 
   function handleBuyNow() {
-    addItem(product, quantity);
+    // Va directo al checkout, sin abrir el panel lateral del carrito.
+    addItem(product, quantity, { openCart: false });
     router.push('/checkout');
   }
 

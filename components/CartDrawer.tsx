@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { usePathname } from 'next/navigation';
 import { useCart } from '@/lib/cart-context';
 import { formatCLP } from '@/lib/format';
 
@@ -20,6 +21,14 @@ export default function CartDrawer() {
     applyDiscountCode,
     removeDiscount,
   } = useCart();
+  const pathname = usePathname();
+  const onCheckout = pathname?.startsWith('/checkout') ?? false;
+
+  // En el checkout el resumen ya está en la página: el panel lateral no se muestra.
+  useEffect(() => {
+    if (onCheckout && isOpen) closeCart();
+  }, [onCheckout, isOpen, closeCart]);
+
   const [discount, setDiscount] = useState('');
   const [discountError, setDiscountError] = useState('');
   const [applying, setApplying] = useState(false);
@@ -37,6 +46,8 @@ export default function CartDrawer() {
     }
     setDiscount('');
   }
+
+  if (onCheckout) return null;
 
   return (
     <>
