@@ -36,7 +36,11 @@ function priceWithIva(priceNet: number): number {
  * se calcula localmente a partir de las tarifas que entregó L&G/Delucco
  * (lib/shipping-zones.ts), agregando el 19% de IVA.
  */
-export function quoteShipping(communeId: number, totalWeightKg: number): ShippingQuoteResult {
+export function quoteShipping(
+  communeId: number,
+  totalWeightKg: number,
+  options?: { free?: boolean }
+): ShippingQuoteResult {
   const zone = getZoneById(communeId);
   if (!zone) {
     return { ok: false, error: 'No tenemos tarifa de despacho para esa comuna.' };
@@ -59,6 +63,11 @@ export function quoteShipping(communeId: number, totalWeightKg: number): Shippin
           price: priceWithIva(priceNet),
           days: 1,
         };
+
+  if (options?.free) {
+    rate.price = 0;
+    rate.serviceName = `${rate.serviceName} · prueba sin costo`;
+  }
 
   return { ok: true, rates: [rate] };
 }

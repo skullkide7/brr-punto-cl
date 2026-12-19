@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getProductByHandle, getProductWeightKg } from '@/lib/products';
+import { getProductByHandle, getProductWeightKg, isTestOnlyCart } from '@/lib/products';
 import { quoteShipping } from '@/lib/shipping';
 
 type QuoteRequestItem = { handle: string; quantity: number };
@@ -23,7 +23,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: 'El carrito está vacío.' }, { status: 400 });
   }
 
-  const result = quoteShipping(toCommuneId, totalWeightKg);
+  const free = isTestOnlyCart((items as QuoteRequestItem[]).map((i) => i.handle));
+  const result = quoteShipping(toCommuneId, totalWeightKg, { free });
 
   if (!result.ok) {
     return NextResponse.json(result, { status: 502 });

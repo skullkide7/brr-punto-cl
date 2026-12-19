@@ -153,6 +153,11 @@ export const DEMO_PRODUCT: Product = {
 
 const hiddenProducts: Product[] = [DEMO_PRODUCT];
 
+/** true si todos los productos del carrito son el de prueba: ese pedido se despacha gratis (total $1). */
+export function isTestOnlyCart(handles: string[]): boolean {
+  return handles.length > 0 && handles.every((h) => h === DEMO_PRODUCT.handle);
+}
+
 export function getProductByHandle(handle: string): Product | undefined {
   return allProducts.find((p) => p.handle === handle) ?? hiddenProducts.find((p) => p.handle === handle);
 }

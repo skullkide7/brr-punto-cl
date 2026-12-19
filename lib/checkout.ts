@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto';
 import { getRedis } from './redis';
-import { getProductByHandle, getProductWeightKg } from './products';
+import { getProductByHandle, getProductWeightKg, isTestOnlyCart } from './products';
 import { getDiscountCode } from './discounts';
 import { quoteShipping } from './shipping';
 import { getZoneById } from './shipping-zones';
@@ -108,7 +108,7 @@ export async function buildCheckout(
     discountAmount = Math.round((subtotal * discount.percentage) / 100);
   }
 
-  const quote = quoteShipping(req.communeId, weightKg);
+  const quote = quoteShipping(req.communeId, weightKg, { free: isTestOnlyCart(lines.map((l) => l.handle)) });
   if (!quote.ok || quote.rates.length === 0) return { ok: false, error: 'No se pudo calcular el envío.' };
   const shipping = quote.rates[0].price;
 
