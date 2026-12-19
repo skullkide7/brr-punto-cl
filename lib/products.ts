@@ -146,14 +146,14 @@ export const DEMO_PRODUCT: Product = {
   title: 'Producto de prueba BRR',
   descriptionHtml:
     '<p>Producto de prueba para verificar pagos y despachos. No corresponde a un producto real.</p>',
-  price: 1,
-  compareAtPrice: 1,
+  price: 350,
+  compareAtPrice: 350,
   image: '/images/productos/brr-bent-6kg.png',
 };
 
 const hiddenProducts: Product[] = [DEMO_PRODUCT];
 
-/** true si todos los productos del carrito son el de prueba: ese pedido se despacha gratis (total $1). */
+/** true si todos los productos del carrito son el de prueba: ese pedido se despacha gratis (total $350, el mínimo que acepta Flow). */
 export function isTestOnlyCart(handles: string[]): boolean {
   return handles.length > 0 && handles.every((h) => h === DEMO_PRODUCT.handle);
 }
