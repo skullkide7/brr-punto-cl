@@ -47,6 +47,8 @@ export type Checkout = {
   recorded?: boolean;
   lg?: { codigoSeguimiento: string; urlSeguimiento: string; urlEtiquetaPdf: string; prueba?: boolean };
   lgError?: string;
+  /** Pedido solo con el producto de prueba: no se crea despacho en L&G (sería un retiro real sin nada que llevar). */
+  lgSkipped?: boolean;
   /** true cuando ya se envió el correo de confirmación al cliente. */
   emailSent?: boolean;
   emailError?: string;
@@ -181,7 +183,7 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
     return checkout;
   }
 
-  if (checkout.recorded && checkout.lg && (checkout.emailSent || !emailConfigured())) return checkout;
+  if (checkout.recorded && (checkout.lg || checkout.lgSkipped) && (checkout.emailSent || !emailConfigured())) return checkout;
 
   // Evita que dos llamadas simultáneas registren la venta dos veces.
   const redis = requireRedis();
@@ -206,7 +208,12 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
       await saveCheckout(current);
     }
 
-    if (!current.lg) {
+    if (!current.lg && !current.lgSkipped && isTestOnlyCart(current.lines.map((l) => l.handle))) {
+      current = { ...current, lgSkipped: true };
+      await saveCheckout(current);
+    }
+
+    if (!current.lg && !current.lgSkipped) {
       const a = current.address;
       const result = await createLgOrder({
         referencia: current.id,

@@ -138,9 +138,14 @@ export function verifyLgWebhookSignature(rawBody: string, signatureHeader: strin
   }
   if (!signatureHeader) return false;
 
-  const expected = createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');
-  const expectedBuf = Buffer.from(expected, 'utf8');
-  const receivedBuf = Buffer.from(signatureHeader, 'utf8');
-  if (expectedBuf.length !== receivedBuf.length) return false;
-  return timingSafeEqual(expectedBuf, receivedBuf);
+  // L&G no documenta el formato exacto: se acepta el HMAC en hex o base64, con o sin prefijo "sha256=".
+  const received = signatureHeader.trim().replace(/^sha256=/i, '');
+  const digest = createHmac('sha256', secret).update(rawBody, 'utf8').digest();
+  return [digest.toString('hex'), digest.toString('base64')].some((expected) => safeEqual(expected, received));
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const aBuf = Buffer.from(a, 'utf8');
+  const bBuf = Buffer.from(b, 'utf8');
+  return aBuf.length === bBuf.length && timingSafeEqual(aBuf, bBuf);
 }
