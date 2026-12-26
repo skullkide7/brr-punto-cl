@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { signOut } from 'next-auth/react';
 import AdminDiscountsPanel from './AdminDiscountsPanel';
-import AdminOrdersPanel from './AdminOrdersPanel';
+import AdminSalesPanel from './AdminSalesPanel';
 import AdminRafflePanel from './AdminRafflePanel';
 
 type Tab = 'descuentos' | 'ventas' | 'sorteo';
@@ -12,7 +12,7 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>('ventas');
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-16">
+    <section className="mx-auto max-w-6xl px-4 py-16">
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-2xl font-black">Panel de administración</h1>
         <button
@@ -45,9 +45,17 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {tab === 'ventas' && <AdminOrdersPanel />}
-      {tab === 'descuentos' && <AdminDiscountsPanel />}
-      {tab === 'sorteo' && <AdminRafflePanel />}
+      {tab === 'ventas' && <AdminSalesPanel />}
+      {tab === 'descuentos' && (
+        <div className="mx-auto max-w-3xl">
+          <AdminDiscountsPanel />
+        </div>
+      )}
+      {tab === 'sorteo' && (
+        <div className="mx-auto max-w-3xl">
+          <AdminRafflePanel />
+        </div>
+      )}
     </section>
   );
 }

@@ -96,3 +96,36 @@ export type FlowPaymentStatus = {
 export async function getFlowPaymentStatus(token: string): Promise<FlowPaymentStatus> {
   return flowRequest<FlowPaymentStatus>('GET', '/payment/getStatus', { token });
 }
+
+export type FlowPaymentFees = {
+  /** Comisión neta de Flow (sin IVA). */
+  fee: number;
+  /** IVA de la comisión. */
+  feeTax: number;
+  /** Lo que Flow deposita: monto - comisión - IVA de la comisión. */
+  balance: number;
+  media: string | null;
+  mediaType: string | null;
+  transferDate: string | null;
+};
+
+/** Comisión cobrada por Flow en un pago. null si Flow todavía no la informa. */
+export async function getFlowPaymentFees(flowOrder: number): Promise<FlowPaymentFees | null> {
+  const data = await flowRequest<{ paymentData?: Record<string, string | number | null> }>(
+    'GET',
+    '/payment/getStatusByFlowOrderExtended',
+    { flowOrder }
+  );
+  const p = data.paymentData;
+  // Flow manda algunos montos como texto ("11.00").
+  if (!p || p.fee == null || p.balance == null) return null;
+  const text = (v: string | number | null | undefined) => (v == null || v === '' ? null : String(v));
+  return {
+    fee: Math.round(Number(p.fee)),
+    feeTax: Math.round(Number(p.taxes ?? 0)),
+    balance: Math.round(Number(p.balance)),
+    media: text(p.media),
+    mediaType: text(p.mediaType),
+    transferDate: text(p.transferDate),
+  };
+}

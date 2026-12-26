@@ -5,6 +5,7 @@ import { getDiscountCode } from './discounts';
 import { quoteShipping } from './shipping';
 import { getZoneById } from './shipping-zones';
 import { recordOrder } from './orders';
+import { saleDetailFromCheckout, saveSaleDetail } from './sale-details';
 import { createLgOrder } from './lg-client';
 import { FLOW_STATUS, getFlowPaymentStatus } from './flow';
 import { emailConfigured, sendOrderConfirmation } from './email';
@@ -195,9 +196,10 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
     current = { ...current, status: 'pagado', paidAt: current.paidAt ?? new Date().toISOString() };
 
     if (!current.recorded) {
-      await recordOrder({
+      const order = await recordOrder({
+        checkoutId: current.id,
         customerEmail: current.email,
-        lines: current.lines.map((l) => ({ title: l.title, quantity: l.quantity, price: l.price })),
+        lines: current.lines.map((l) => ({ handle: l.handle, title: l.title, quantity: l.quantity, price: l.price })),
         subtotal: current.subtotal,
         discountCode: current.discountCode,
         discountAmount: current.discountAmount,
@@ -206,6 +208,10 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
       });
       current = { ...current, recorded: true };
       await saveCheckout(current);
+      // Si falla, el reporte lo recupera después desde el checkout: no debe frenar el despacho.
+      await saveSaleDetail(order.id, saleDetailFromCheckout(current)).catch((err) =>
+        console.error('[ventas] No se pudo guardar el detalle', current.id, err)
+      );
     }
 
     if (!current.lg && !current.lgSkipped && isTestOnlyCart(current.lines.map((l) => l.handle))) {

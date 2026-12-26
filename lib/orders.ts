@@ -5,11 +5,15 @@ export type OrderLine = {
   title: string;
   quantity: number;
   price: number;
+  /** Falta en las ventas anteriores al reporte de ventas. */
+  handle?: string;
 };
 
 export type Order = {
   id: string;
   createdAt: string;
+  /** Pedido de checkout (BRR-...) que originó la venta. Falta en las ventas antiguas. */
+  checkoutId?: string;
   customerEmail: string | null;
   lines: OrderLine[];
   subtotal: number;
