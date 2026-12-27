@@ -213,7 +213,7 @@ export default function CheckoutPage() {
                     <>
                       {' '}
                       Son {formatCLP(getSurcharge(method, total))} más:{' '}
-                      <strong>pagarás {formatCLP(total + getSurcharge(method, total))}</strong>.
+                      <strong>pagarás {formatCLP(total + getSurcharge(method, total))} en total por tu pedido</strong>.
                     </>
                   )}
                 </p>
@@ -230,7 +230,7 @@ export default function CheckoutPage() {
                 {paying === 'transferencia_directa' ? 'Preparando tus datos…' : 'Transferencia directa sin costo'}
               </button>
               <p id="nota-transferencia-directa" className="mt-2 text-center text-xs opacity-80">
-                Sin recargo{canPay && <>: <strong>pagarás {formatCLP(total)}</strong></>}. Te mostraremos los datos de
+                Sin recargo{canPay && <>: <strong>pagarás {formatCLP(total)} en total por tu pedido</strong></>}. Te mostraremos los datos de
                 nuestra cuenta para que transfieras y subas el comprobante. {DIRECT_TRANSFER_NOTE}
               </p>
             </div>
