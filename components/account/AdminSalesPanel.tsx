@@ -112,7 +112,7 @@ export default function AdminSalesPanel() {
         <label className="flex flex-col gap-1">
           Variedad
           <select value={handle} onChange={(e) => setHandle(e.target.value)} className={INPUT}>
-            <option value="">Todas, con despacho</option>
+            <option value="">Todas, con despacho y recargos</option>
             {varieties.map((v) => (
               <option key={v.handle} value={v.handle}>
                 {v.title}
@@ -269,7 +269,7 @@ export default function AdminSalesPanel() {
         )}
         <p className="mt-3 text-xs opacity-60">
           Los montos pagados incluyen IVA y ya descuentan los códigos. Flow cobra una comisión por pedido, que aquí se
-          reparte entre sus productos y el despacho según lo pagado por cada uno.
+          reparte entre sus productos, el despacho y el recargo según lo pagado por cada uno.
         </p>
       </div>
     </div>

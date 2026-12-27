@@ -4,7 +4,7 @@ import type { SaleDetail } from './sale-details';
 
 export const IVA_RATE = 0.19;
 
-/** Una fila por producto vendido, más una por el despacho cobrado en cada pedido. */
+/** Una fila por producto vendido, más una por el despacho y otra por el recargo de medio de pago de cada pedido. */
 export type SaleRow = {
   orderId: string;
   pedido: string | null;
@@ -12,7 +12,7 @@ export type SaleRow = {
   date: string;
   /** Día en Chile, AAAA-MM-DD, para filtrar. */
   day: string;
-  kind: 'producto' | 'despacho';
+  kind: 'producto' | 'despacho' | 'recargo';
   /** Pedido de prueba (producto demo): no es una venta real. */
   test: boolean;
   handle: string | null;
@@ -86,7 +86,15 @@ export function buildSaleRows(order: Order, detail: SaleDetail | undefined): Sal
   const gross = order.lines.map((l) => l.price * l.quantity);
   const discounts = allocate(order.discountAmount, gross);
   const paid = gross.map((g, i) => g - discounts[i]);
-  if (order.shipping > 0) paid.push(order.shipping);
+  const extras: { kind: 'despacho' | 'recargo'; sku: string; title: string }[] = [];
+  if (order.shipping > 0) {
+    paid.push(order.shipping);
+    extras.push({ kind: 'despacho', sku: 'DESPACHO', title: 'Despacho' });
+  }
+  if (order.surcharge) {
+    paid.push(order.surcharge);
+    extras.push({ kind: 'recargo', sku: 'RECARGO', title: 'Recargo por medio de pago' });
+  }
 
   const fees = detail?.fees ?? null;
   const fee = fees && allocate(fees.fee, paid);
@@ -94,18 +102,19 @@ export function buildSaleRows(order: Order, detail: SaleDetail | undefined): Sal
   const testOrder = products.length > 0 && products.every((p) => p?.handle === DEMO_PRODUCT.handle);
 
   return paid.map((amount, i) => {
-    const line = order.lines[i]; // undefined en la fila de despacho
+    const line = order.lines[i]; // undefined en las filas de despacho y recargo
+    const extra = extras[i - order.lines.length];
     const product = products[i];
     return {
       orderId: order.id,
       pedido: order.checkoutId ?? detail?.checkoutId ?? null,
       date: order.createdAt,
       day: chileDay.format(new Date(order.createdAt)),
-      kind: line ? 'producto' : 'despacho',
+      kind: line ? 'producto' : extra.kind,
       test: testOrder || product?.handle === DEMO_PRODUCT.handle,
       handle: product?.handle ?? line?.handle ?? null,
-      sku: line ? product?.sku ?? '—' : 'DESPACHO',
-      title: line ? line.title : 'Despacho',
+      sku: line ? product?.sku ?? '—' : extra.sku,
+      title: line ? line.title : extra.title,
       quantity: line ? line.quantity : 1,
       paid: amount,
       ...splitIva(amount),

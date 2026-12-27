@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { attachFlowPayment, buildCheckout, type CheckoutRequest } from '@/lib/checkout';
 import { createFlowPayment, flowConfigured } from '@/lib/flow';
+import { getFlowMethodId, isPaymentMethod } from '@/lib/payment-methods';
 import { getSiteUrl } from '@/lib/site-url';
 
 const REQUIRED_ADDRESS_FIELDS = ['firstName', 'lastName', 'street', 'number', 'phone'] as const;
@@ -24,11 +25,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Revisa tu correo y tus datos de despacho.' }, { status: 400 });
   }
 
+  const { paymentMethod } = body;
+  if (!isPaymentMethod(paymentMethod)) {
+    return NextResponse.json(
+      { ok: false, error: 'Los medios de pago cambiaron. Recarga la página e intenta de nuevo.' },
+      { status: 400 }
+    );
+  }
+
   const built = await buildCheckout({
     email,
     communeId: body.communeId,
     items: body.items,
     discountCode: body.discountCode ?? null,
+    paymentMethod,
     address: {
       firstName: address.firstName,
       lastName: address.lastName,
@@ -51,6 +61,7 @@ export async function POST(request: NextRequest) {
       subject: `Pedido ${checkout.id} - BRR`,
       amount: checkout.total,
       email: checkout.email,
+      paymentMethodId: getFlowMethodId(paymentMethod),
       urlConfirmation: `${siteUrl}/api/flow/confirm`,
       urlReturn: `${siteUrl}/api/flow/return`,
     });

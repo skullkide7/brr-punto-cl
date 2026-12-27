@@ -10,6 +10,13 @@ import { LOGO_URL } from '@/lib/products';
 import ShippingCalculator from '@/components/ShippingCalculator';
 import ShippingMethodSelector from '@/components/ShippingMethodSelector';
 import ShippingAddressForm from '@/components/ShippingAddressForm';
+import {
+  describeSurcharge,
+  getPaymentMethodName,
+  getSurcharge,
+  paymentMethods,
+  type PaymentMethod,
+} from '@/lib/payment-methods';
 import { communes } from '@/lib/communes';
 
 const checkoutFont = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] });
@@ -47,7 +54,7 @@ export default function CheckoutPage() {
   const [discountInput, setDiscountInput] = useState('');
   const [discountError, setDiscountError] = useState('');
   const [applyingDiscount, setApplyingDiscount] = useState(false);
-  const [paying, setPaying] = useState(false);
+  const [paying, setPaying] = useState<PaymentMethod | null>(null);
   const [payError, setPayError] = useState('');
   const total = subtotal - discountAmount + (shippingRate?.price ?? 0);
   const taxAmount = Math.round(total - total / 1.19);
@@ -66,9 +73,9 @@ export default function CheckoutPage() {
     setDiscountInput('');
   }
 
-  async function handlePay() {
+  async function handlePay(method: PaymentMethod) {
     if (!canPay || paying || communeId === null) return;
-    setPaying(true);
+    setPaying(method);
     setPayError('');
     try {
       const response = await fetch('/api/checkout', {
@@ -80,18 +87,19 @@ export default function CheckoutPage() {
           address,
           items: lines.map((l) => ({ handle: l.handle, quantity: l.quantity })),
           discountCode: appliedDiscount?.code ?? null,
+          paymentMethod: method,
         }),
       });
       const data = await response.json().catch(() => null);
       if (!data?.ok || !data.url) {
         setPayError(data?.error ?? 'No se pudo iniciar el pago. Intenta nuevamente.');
-        setPaying(false);
+        setPaying(null);
         return;
       }
       window.location.href = data.url;
     } catch {
       setPayError('No se pudo iniciar el pago. Revisa tu conexión e intenta nuevamente.');
-      setPaying(false);
+      setPaying(null);
     }
   }
 
@@ -186,18 +194,35 @@ export default function CheckoutPage() {
         <ShippingMethodSelector lines={lines} communeId={communeId} onSelect={setShippingRate} />
 
         <div>
-          <button
-            type="button"
-            onClick={handlePay}
-            disabled={!canPay || paying}
-            className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {paying ? 'Redirigiendo a Flow…' : 'Pagar ahora'}
-          </button>
+          <div className="flex flex-col gap-5">
+            {paymentMethods.map((method) => (
+              <div key={method}>
+                <button
+                  type="button"
+                  onClick={() => handlePay(method)}
+                  disabled={!canPay || paying !== null}
+                  aria-describedby={`recargo-${method}`}
+                  className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {paying === method ? 'Redirigiendo a Flow…' : `Pagar con ${getPaymentMethodName(method)}`}
+                </button>
+                <p id={`recargo-${method}`} className="mt-2 text-center text-xs opacity-80">
+                  Se agregará un {describeSurcharge(method)} (IVA incluido) por pagar con {getPaymentMethodName(method)}.
+                  {canPay && (
+                    <>
+                      {' '}
+                      Son {formatCLP(getSurcharge(method, total))} más:{' '}
+                      <strong>pagarás {formatCLP(total + getSurcharge(method, total))}</strong>.
+                    </>
+                  )}
+                </p>
+              </div>
+            ))}
+          </div>
           {payError && <p className="mt-3 text-center text-sm text-red-700">{payError}</p>}
           <p className="mt-4 text-center text-xs opacity-60">
             {canPay
-              ? 'Serás redirigido a Flow para pagar de forma segura con Webpay, tarjetas o transferencia.'
+              ? 'Serás redirigido a Flow para pagar de forma segura.'
               : 'Completa el envío y tus datos de despacho para continuar con el pago.'}
           </p>
         </div>
@@ -288,6 +313,9 @@ export default function CheckoutPage() {
               </div>
             </div>
             <p className="text-right text-sm opacity-60">Incluye {formatCLP(taxAmount)} de impuestos</p>
+            <p className="mt-1 text-right text-sm opacity-60">
+              No incluye el recargo del medio de pago que elijas.
+            </p>
           </div>
         </div>
       </div>

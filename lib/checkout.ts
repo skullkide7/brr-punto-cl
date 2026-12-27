@@ -7,6 +7,7 @@ import { getZoneById } from './shipping-zones';
 import { recordOrder } from './orders';
 import { saleDetailFromCheckout, saveSaleDetail } from './sale-details';
 import { createLgOrder } from './lg-client';
+import { getSurcharge, type PaymentMethod } from './payment-methods';
 import { FLOW_STATUS, getFlowPaymentStatus } from './flow';
 import { emailConfigured, sendOrderConfirmation } from './email';
 
@@ -39,6 +40,9 @@ export type Checkout = {
   discountCode: string | null;
   discountAmount: number;
   shipping: number;
+  /** Medio elegido en brr.cl y su recargo (IVA incluido, ya sumado en total). Faltan en pedidos antiguos. */
+  paymentMethod?: PaymentMethod;
+  surcharge?: number;
   total: number;
   weightKg: number;
   flowToken?: string;
@@ -81,6 +85,7 @@ export type CheckoutRequest = {
   address: CheckoutAddress;
   items: { handle: string; quantity: number }[];
   discountCode?: string | null;
+  paymentMethod: PaymentMethod;
 };
 
 /**
@@ -119,6 +124,9 @@ export async function buildCheckout(
   if (!quote.ok || quote.rates.length === 0) return { ok: false, error: 'No se pudo calcular el envío.' };
   const shipping = quote.rates[0].price;
 
+  const baseTotal = subtotal - discountAmount + shipping;
+  const surcharge = getSurcharge(req.paymentMethod, baseTotal);
+
   const a = req.address;
   const checkout: Checkout = {
     id: `BRR-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString('hex').toUpperCase()}`,
@@ -143,7 +151,9 @@ export async function buildCheckout(
     discountCode,
     discountAmount,
     shipping,
-    total: subtotal - discountAmount + shipping,
+    paymentMethod: req.paymentMethod,
+    surcharge,
+    total: baseTotal + surcharge,
     weightKg,
   };
   await saveCheckout(checkout);
@@ -204,6 +214,7 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
         discountCode: current.discountCode,
         discountAmount: current.discountAmount,
         shipping: current.shipping,
+        ...(current.surcharge ? { surcharge: current.surcharge } : {}),
         total: current.total,
       });
       current = { ...current, recorded: true };

@@ -20,6 +20,8 @@ export type Order = {
   discountCode: string | null;
   discountAmount: number;
   shipping: number;
+  /** Recargo por medio de pago, IVA incluido. Falta en las ventas sin recargo. */
+  surcharge?: number;
   total: number;
 };
 

@@ -67,6 +67,8 @@ export async function createFlowPayment(input: {
   subject: string;
   amount: number;
   email: string;
+  /** Identificador del medio en Flow (ver lib/payment-methods.ts). */
+  paymentMethodId: number;
   urlConfirmation: string;
   urlReturn: string;
 }): Promise<{ redirectUrl: string; token: string; flowOrder: number }> {
@@ -76,7 +78,7 @@ export async function createFlowPayment(input: {
     currency: 'CLP',
     amount: input.amount,
     email: input.email,
-    paymentMethod: 9, // todos los medios de pago habilitados en la cuenta
+    paymentMethod: input.paymentMethodId,
     urlConfirmation: input.urlConfirmation,
     urlReturn: input.urlReturn,
   });

@@ -1,3 +1,4 @@
+import { getPaymentMethodName } from './payment-methods';
 import type { Checkout } from './checkout';
 import { getProductByHandle } from './products';
 
@@ -123,6 +124,7 @@ export function orderConfirmationHtml(order: Checkout): string {
           ${totalRow('Subtotal', clp(order.subtotal))}
           ${order.discountAmount > 0 ? totalRow(`Descuento${order.discountCode ? ` (${esc(order.discountCode)})` : ''}`, '-' + clp(order.discountAmount)) : ''}
           ${totalRow('Envío', order.shipping === 0 ? 'Gratis' : clp(order.shipping))}
+          ${order.surcharge && order.paymentMethod ? totalRow(`Recargo por pago con ${getPaymentMethodName(order.paymentMethod)}`, clp(order.surcharge)) : ''}
           <tr><td colspan="2" style="padding-top:8px;border-top:2px solid ${C.green};"></td></tr>
           ${totalRow('Total pagado', clp(order.total), true)}
         </table>
@@ -163,6 +165,7 @@ function orderConfirmationText(order: Checkout): string {
     '',
     lines,
     `Envío: ${order.shipping === 0 ? 'Gratis' : clp(order.shipping)}`,
+    ...(order.surcharge && order.paymentMethod ? [`Recargo por pago con ${getPaymentMethodName(order.paymentMethod)}: ${clp(order.surcharge)}`] : []),
     `Total pagado: ${clp(order.total)}`,
     order.lg?.urlSeguimiento ? `\nSigue tu despacho: ${order.lg.urlSeguimiento}` : '',
     `\n¿Dudas? Escríbenos a ${REPLY_TO}`,
