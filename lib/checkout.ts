@@ -23,6 +23,9 @@ export type CheckoutAddress = {
 
 export type CheckoutLine = { handle: string; title: string; quantity: number; price: number };
 
+/** Medios de Flow, más la transferencia directa a la cuenta del comercio (sin Flow ni recargo). */
+export type CheckoutPaymentMethod = PaymentMethod | 'transferencia_directa';
+
 export type CheckoutStatus = 'pendiente' | 'pagado' | 'rechazado' | 'anulado';
 
 export type Checkout = {
@@ -41,8 +44,11 @@ export type Checkout = {
   discountAmount: number;
   shipping: number;
   /** Medio elegido en brr.cl y su recargo (IVA incluido, ya sumado en total). Faltan en pedidos antiguos. */
-  paymentMethod?: PaymentMethod;
+  paymentMethod?: CheckoutPaymentMethod;
   surcharge?: number;
+  /** Solo transferencia directa: último comprobante subido y cuántas veces se ha subido. */
+  proofAt?: string;
+  proofUploads?: number;
   total: number;
   weightKg: number;
   flowToken?: string;
@@ -60,10 +66,10 @@ export type Checkout = {
 };
 
 const key = (id: string) => `brr:checkout:${id}`;
-const lockKey = (id: string) => `brr:checkout-lock:${id}`;
+export const lockKey = (id: string) => `brr:checkout-lock:${id}`;
 const TTL_SECONDS = 60 * 60 * 24 * 180;
 
-function requireRedis() {
+export function requireRedis() {
   const redis = getRedis();
   if (!redis) throw new Error('El almacenamiento de pedidos (Redis) no está configurado en el servidor.');
   return redis;
@@ -75,7 +81,7 @@ export async function getCheckout(id: string): Promise<Checkout | null> {
   return (await redis.get<Checkout>(key(id))) ?? null;
 }
 
-async function saveCheckout(checkout: Checkout) {
+export async function saveCheckout(checkout: Checkout) {
   await requireRedis().set(key(checkout.id), checkout, { ex: TTL_SECONDS });
 }
 
@@ -85,7 +91,7 @@ export type CheckoutRequest = {
   address: CheckoutAddress;
   items: { handle: string; quantity: number }[];
   discountCode?: string | null;
-  paymentMethod: PaymentMethod;
+  paymentMethod: CheckoutPaymentMethod;
 };
 
 /**
@@ -125,7 +131,7 @@ export async function buildCheckout(
   const shipping = quote.rates[0].price;
 
   const baseTotal = subtotal - discountAmount + shipping;
-  const surcharge = getSurcharge(req.paymentMethod, baseTotal);
+  const surcharge = req.paymentMethod === 'transferencia_directa' ? 0 : getSurcharge(req.paymentMethod, baseTotal);
 
   const a = req.address;
   const checkout: Checkout = {
@@ -194,7 +200,7 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
     return checkout;
   }
 
-  if (checkout.recorded && (checkout.lg || checkout.lgSkipped) && (checkout.emailSent || !emailConfigured())) return checkout;
+  if (isFulfilled(checkout)) return checkout;
 
   // Evita que dos llamadas simultáneas registren la venta dos veces.
   const redis = requireRedis();
@@ -202,82 +208,101 @@ export async function syncCheckoutWithFlow(token: string): Promise<Checkout | nu
   if (!gotLock) return checkout;
 
   try {
-    let current: Checkout = (await getCheckout(checkout.id)) ?? checkout;
-    current = { ...current, status: 'pagado', paidAt: current.paidAt ?? new Date().toISOString() };
-
-    if (!current.recorded) {
-      const order = await recordOrder({
-        checkoutId: current.id,
-        customerEmail: current.email,
-        lines: current.lines.map((l) => ({ handle: l.handle, title: l.title, quantity: l.quantity, price: l.price })),
-        subtotal: current.subtotal,
-        discountCode: current.discountCode,
-        discountAmount: current.discountAmount,
-        shipping: current.shipping,
-        ...(current.surcharge ? { surcharge: current.surcharge } : {}),
-        total: current.total,
-      });
-      current = { ...current, recorded: true };
-      await saveCheckout(current);
-      // Si falla, el reporte lo recupera después desde el checkout: no debe frenar el despacho.
-      await saveSaleDetail(order.id, saleDetailFromCheckout(current)).catch((err) =>
-        console.error('[ventas] No se pudo guardar el detalle', current.id, err)
-      );
-    }
-
-    if (!current.lg && !current.lgSkipped && isTestOnlyCart(current.lines.map((l) => l.handle))) {
-      current = { ...current, lgSkipped: true };
-      await saveCheckout(current);
-    }
-
-    if (!current.lg && !current.lgSkipped) {
-      const a = current.address;
-      const result = await createLgOrder({
-        referencia: current.id,
-        destinatario: { nombre: `${a.firstName} ${a.lastName}`.trim(), telefono: a.phone, email: current.email },
-        direccion: {
-          calle: a.street,
-          numero: a.number,
-          depto: a.complement || undefined,
-          comuna: current.comuna,
-          region: current.region,
-        },
-        bultos: current.lines.reduce((sum, l) => sum + l.quantity, 0),
-        peso_kg: current.weightKg,
-        items: current.lines.map((l) => ({ sku: l.handle, descripcion: l.title, cantidad: l.quantity })),
-        tipo_envio: current.tipoEnvio,
-      });
-      if (result.ok) {
-        current = {
-          ...current,
-          lg: {
-            codigoSeguimiento: result.order.codigo_seguimiento,
-            urlSeguimiento: result.order.url_seguimiento,
-            urlEtiquetaPdf: result.order.url_etiqueta_pdf,
-            prueba: result.order.prueba,
-          },
-          lgError: undefined,
-        };
-      } else {
-        console.error('[lg] No se pudo crear el despacho', current.id, result);
-        current = { ...current, lgError: [result.error, ...(result.detalles ?? [])].join(' · ') };
-      }
-      await saveCheckout(current);
-    }
-
-    // Va después de L&G para incluir el enlace de seguimiento en el correo.
-    if (!current.emailSent && emailConfigured()) {
-      const sent = await sendOrderConfirmation(current).catch((err: Error) => ({ ok: false, error: err.message }));
-      if (sent.ok) {
-        current = { ...current, emailSent: true, emailError: undefined };
-      } else {
-        console.error('[email] No se pudo enviar la confirmación', current.id, sent.error);
-        current = { ...current, emailError: sent.error };
-      }
-      await saveCheckout(current);
-    }
-    return current;
+    return await fulfillPaidCheckout((await getCheckout(checkout.id)) ?? checkout);
   } finally {
     await redis.del(lockKey(checkout.id));
   }
+}
+
+/** true cuando ya no queda nada por hacer: venta registrada, despacho creado y correo enviado. */
+export function isFulfilled(checkout: Checkout): boolean {
+  return Boolean(
+    checkout.recorded && (checkout.lg || checkout.lgSkipped) && (checkout.emailSent || !emailConfigured())
+  );
+}
+
+/**
+ * Registra la venta, crea el despacho en L&G y envía el correo de confirmación. Solo debe
+ * llamarse con el pago ya confirmado (por Flow o por un administrador) y con el candado del
+ * pedido tomado. Se puede repetir: cada paso se hace una sola vez.
+ */
+export async function fulfillPaidCheckout(
+  checkout: Checkout,
+  options: { /** No envía el correo mientras el despacho no exista. */ emailAfterDispatch?: boolean } = {}
+): Promise<Checkout> {
+  let current: Checkout = { ...checkout, status: 'pagado', paidAt: checkout.paidAt ?? new Date().toISOString() };
+
+  if (!current.recorded) {
+    const order = await recordOrder({
+      checkoutId: current.id,
+      customerEmail: current.email,
+      lines: current.lines.map((l) => ({ handle: l.handle, title: l.title, quantity: l.quantity, price: l.price })),
+      subtotal: current.subtotal,
+      discountCode: current.discountCode,
+      discountAmount: current.discountAmount,
+      shipping: current.shipping,
+      ...(current.surcharge ? { surcharge: current.surcharge } : {}),
+      total: current.total,
+    });
+    current = { ...current, recorded: true };
+    await saveCheckout(current);
+    // Si falla, el reporte lo recupera después desde el checkout: no debe frenar el despacho.
+    await saveSaleDetail(order.id, saleDetailFromCheckout(current)).catch((err) =>
+      console.error('[ventas] No se pudo guardar el detalle', current.id, err)
+    );
+  }
+
+  if (!current.lg && !current.lgSkipped && isTestOnlyCart(current.lines.map((l) => l.handle))) {
+    current = { ...current, lgSkipped: true };
+    await saveCheckout(current);
+  }
+
+  if (!current.lg && !current.lgSkipped) {
+    const a = current.address;
+    const result = await createLgOrder({
+      referencia: current.id,
+      destinatario: { nombre: `${a.firstName} ${a.lastName}`.trim(), telefono: a.phone, email: current.email },
+      direccion: {
+        calle: a.street,
+        numero: a.number,
+        depto: a.complement || undefined,
+        comuna: current.comuna,
+        region: current.region,
+      },
+      bultos: current.lines.reduce((sum, l) => sum + l.quantity, 0),
+      peso_kg: current.weightKg,
+      items: current.lines.map((l) => ({ sku: l.handle, descripcion: l.title, cantidad: l.quantity })),
+      tipo_envio: current.tipoEnvio,
+    }).catch((err: Error) => ({ ok: false as const, status: 0, error: err.message, detalles: undefined }));
+    if (result.ok) {
+      current = {
+        ...current,
+        lg: {
+          codigoSeguimiento: result.order.codigo_seguimiento,
+          urlSeguimiento: result.order.url_seguimiento,
+          urlEtiquetaPdf: result.order.url_etiqueta_pdf,
+          prueba: result.order.prueba,
+        },
+        lgError: undefined,
+      };
+    } else {
+      console.error('[lg] No se pudo crear el despacho', current.id, result);
+      current = { ...current, lgError: [result.error, ...(result.detalles ?? [])].join(' · ') };
+    }
+    await saveCheckout(current);
+  }
+
+  // Va después de L&G para incluir el enlace de seguimiento en el correo.
+  const waitForDispatch = options.emailAfterDispatch && !current.lg && !current.lgSkipped;
+  if (!current.emailSent && emailConfigured() && !waitForDispatch) {
+    const sent = await sendOrderConfirmation(current).catch((err: Error) => ({ ok: false, error: err.message }));
+    if (sent.ok) {
+      current = { ...current, emailSent: true, emailError: undefined };
+    } else {
+      console.error('[email] No se pudo enviar la confirmación', current.id, sent.error);
+      current = { ...current, emailError: sent.error };
+    }
+    await saveCheckout(current);
+  }
+  return current;
 }

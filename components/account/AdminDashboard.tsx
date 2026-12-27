@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { signOut } from 'next-auth/react';
 import AdminDiscountsPanel from './AdminDiscountsPanel';
 import AdminSalesPanel from './AdminSalesPanel';
+import AdminTransfersPanel from './AdminTransfersPanel';
 import AdminRafflePanel from './AdminRafflePanel';
 
-type Tab = 'descuentos' | 'ventas' | 'sorteo';
+type Tab = 'transferencias' | 'descuentos' | 'ventas' | 'sorteo';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>('ventas');
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
         {(
           [
             ['ventas', 'Ventas'],
+            ['transferencias', 'Transferencias'],
             ['descuentos', 'Códigos de descuento'],
             ['sorteo', 'Sorteo mensual'],
           ] as [Tab, string][]
@@ -46,6 +48,11 @@ export default function AdminDashboard() {
       </div>
 
       {tab === 'ventas' && <AdminSalesPanel />}
+      {tab === 'transferencias' && (
+        <div className="mx-auto max-w-3xl">
+          <AdminTransfersPanel />
+        </div>
+      )}
       {tab === 'descuentos' && (
         <div className="mx-auto max-w-3xl">
           <AdminDiscountsPanel />

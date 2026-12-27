@@ -4,7 +4,7 @@ export default function ContactoPage() {
       <h1 className="mb-6 text-3xl font-black">Contacto</h1>
       <p className="mb-2 text-lg">Whatsapp: +56949610802</p>
       <p className="mb-2 text-lg">Chile</p>
-      <p className="text-lg">contacto@brr.cl · www.brr.cl</p>
+      <p className="text-lg">contacto@delucco.cl · www.brr.cl</p>
     </section>
   );
 }

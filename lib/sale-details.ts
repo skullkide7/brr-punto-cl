@@ -26,7 +26,11 @@ export function saleDetailFromCheckout(c: Checkout): SaleDetail {
     comuna: c.comuna,
     region: c.region,
     flowOrder: c.flowOrder ?? null,
-    fees: null,
+    // La transferencia directa no pasa por Flow: no tiene comisión.
+    fees:
+      c.paymentMethod === 'transferencia_directa'
+        ? { fee: 0, feeTax: 0, balance: c.total, media: 'Transferencia directa', mediaType: null, transferDate: null }
+        : null,
   };
 }
 

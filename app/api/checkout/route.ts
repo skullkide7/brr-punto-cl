@@ -1,27 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { attachFlowPayment, buildCheckout, type CheckoutRequest } from '@/lib/checkout';
+import { attachFlowPayment, buildCheckout } from '@/lib/checkout';
+import { parseCheckoutRequest } from '@/lib/checkout-request';
 import { createFlowPayment, flowConfigured } from '@/lib/flow';
 import { getFlowMethodId, isPaymentMethod } from '@/lib/payment-methods';
 import { getSiteUrl } from '@/lib/site-url';
-
-const REQUIRED_ADDRESS_FIELDS = ['firstName', 'lastName', 'street', 'number', 'phone'] as const;
 
 export async function POST(request: NextRequest) {
   if (!flowConfigured()) {
     return NextResponse.json({ ok: false, error: 'El pago no está disponible en este momento.' }, { status: 503 });
   }
 
-  const body = (await request.json().catch(() => null)) as CheckoutRequest | null;
-  const email = typeof body?.email === 'string' ? body.email.trim() : '';
-  const address = body?.address;
-  if (
-    !body ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-    typeof body.communeId !== 'number' ||
-    !Array.isArray(body.items) ||
-    !address ||
-    REQUIRED_ADDRESS_FIELDS.some((f) => typeof address[f] !== 'string' || address[f].trim() === '')
-  ) {
+  const body = await request.json().catch(() => null);
+  const parsed = parseCheckoutRequest(body);
+  if (!parsed) {
     return NextResponse.json({ ok: false, error: 'Revisa tu correo y tus datos de despacho.' }, { status: 400 });
   }
 
@@ -33,22 +24,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const built = await buildCheckout({
-    email,
-    communeId: body.communeId,
-    items: body.items,
-    discountCode: body.discountCode ?? null,
-    paymentMethod,
-    address: {
-      firstName: address.firstName,
-      lastName: address.lastName,
-      street: address.street,
-      number: address.number,
-      complement: address.complement ?? '',
-      postalCode: address.postalCode ?? '',
-      phone: address.phone,
-    },
-  }).catch((err: Error) => ({ ok: false as const, error: err.message }));
+  const built = await buildCheckout({ ...parsed, paymentMethod }).catch((err: Error) => ({ ok: false as const, error: err.message }));
   if (!built.ok) {
     return NextResponse.json({ ok: false, error: built.error }, { status: 400 });
   }

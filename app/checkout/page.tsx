@@ -17,6 +17,7 @@ import {
   paymentMethods,
   type PaymentMethod,
 } from '@/lib/payment-methods';
+import { DIRECT_TRANSFER_NOTE } from '@/lib/bank-account';
 import { communes } from '@/lib/communes';
 
 const checkoutFont = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] });
@@ -54,7 +55,7 @@ export default function CheckoutPage() {
   const [discountInput, setDiscountInput] = useState('');
   const [discountError, setDiscountError] = useState('');
   const [applyingDiscount, setApplyingDiscount] = useState(false);
-  const [paying, setPaying] = useState<PaymentMethod | null>(null);
+  const [paying, setPaying] = useState<PaymentMethod | 'transferencia_directa' | null>(null);
   const [payError, setPayError] = useState('');
   const total = subtotal - discountAmount + (shippingRate?.price ?? 0);
   const taxAmount = Math.round(total - total / 1.19);
@@ -73,12 +74,12 @@ export default function CheckoutPage() {
     setDiscountInput('');
   }
 
-  async function handlePay(method: PaymentMethod) {
+  async function handlePay(method: PaymentMethod | 'transferencia_directa') {
     if (!canPay || paying || communeId === null) return;
     setPaying(method);
     setPayError('');
     try {
-      const response = await fetch('/api/checkout', {
+      const response = await fetch(method === 'transferencia_directa' ? '/api/checkout/transferencia' : '/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -218,11 +219,26 @@ export default function CheckoutPage() {
                 </p>
               </div>
             ))}
+            <div>
+              <button
+                type="button"
+                onClick={() => handlePay('transferencia_directa')}
+                disabled={!canPay || paying !== null}
+                aria-describedby="nota-transferencia-directa"
+                className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {paying === 'transferencia_directa' ? 'Preparando tus datos…' : 'Transferencia directa sin costo'}
+              </button>
+              <p id="nota-transferencia-directa" className="mt-2 text-center text-xs opacity-80">
+                Sin recargo{canPay && <>: <strong>pagarás {formatCLP(total)}</strong></>}. Te mostraremos los datos de
+                nuestra cuenta para que transfieras y subas el comprobante. {DIRECT_TRANSFER_NOTE}
+              </p>
+            </div>
           </div>
           {payError && <p className="mt-3 text-center text-sm text-red-700">{payError}</p>}
           <p className="mt-4 text-center text-xs opacity-60">
             {canPay
-              ? 'Serás redirigido a Flow para pagar de forma segura.'
+              ? 'Los pagos con recargo se hacen de forma segura en Flow.'
               : 'Completa el envío y tus datos de despacho para continuar con el pago.'}
           </p>
         </div>

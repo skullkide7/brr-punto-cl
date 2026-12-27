@@ -1,4 +1,4 @@
-import { getPaymentMethodName } from './payment-methods';
+import { getPaymentMethodName, isPaymentMethod } from './payment-methods';
 import type { Checkout } from './checkout';
 import { getProductByHandle } from './products';
 
@@ -124,7 +124,7 @@ export function orderConfirmationHtml(order: Checkout): string {
           ${totalRow('Subtotal', clp(order.subtotal))}
           ${order.discountAmount > 0 ? totalRow(`Descuento${order.discountCode ? ` (${esc(order.discountCode)})` : ''}`, '-' + clp(order.discountAmount)) : ''}
           ${totalRow('Envío', order.shipping === 0 ? 'Gratis' : clp(order.shipping))}
-          ${order.surcharge && order.paymentMethod ? totalRow(`Recargo por pago con ${getPaymentMethodName(order.paymentMethod)}`, clp(order.surcharge)) : ''}
+          ${order.surcharge && isPaymentMethod(order.paymentMethod) ? totalRow(`Recargo por pago con ${getPaymentMethodName(order.paymentMethod)}`, clp(order.surcharge)) : ''}
           <tr><td colspan="2" style="padding-top:8px;border-top:2px solid ${C.green};"></td></tr>
           ${totalRow('Total pagado', clp(order.total), true)}
         </table>
@@ -165,7 +165,7 @@ function orderConfirmationText(order: Checkout): string {
     '',
     lines,
     `Envío: ${order.shipping === 0 ? 'Gratis' : clp(order.shipping)}`,
-    ...(order.surcharge && order.paymentMethod ? [`Recargo por pago con ${getPaymentMethodName(order.paymentMethod)}: ${clp(order.surcharge)}`] : []),
+    ...(order.surcharge && isPaymentMethod(order.paymentMethod) ? [`Recargo por pago con ${getPaymentMethodName(order.paymentMethod)}: ${clp(order.surcharge)}`] : []),
     `Total pagado: ${clp(order.total)}`,
     order.lg?.urlSeguimiento ? `\nSigue tu despacho: ${order.lg.urlSeguimiento}` : '',
     `\n¿Dudas? Escríbenos a ${REPLY_TO}`,
@@ -191,6 +191,37 @@ export async function sendOrderConfirmation(order: Checkout): Promise<{ ok: bool
       subject: `Tu pedido ${order.id} está confirmado 🐾`,
       html: orderConfirmationHtml(order),
       text: orderConfirmationText(order),
+    }),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    return { ok: false, error: data?.message ?? `Resend respondió ${response.status}` };
+  }
+  return { ok: true };
+}
+
+/** Avisa al equipo que un cliente subió el comprobante de una transferencia directa. */
+export async function sendTransferNotice(order: Checkout): Promise<{ ok: boolean; error?: string }> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { ok: false, error: 'RESEND_API_KEY no está configurada.' };
+  const a = order.address;
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM ?? DEFAULT_FROM,
+      to: [REPLY_TO],
+      reply_to: order.email,
+      subject: `Transferencia por confirmar: ${order.id} por ${clp(order.total)}`,
+      text: [
+        `Pedido ${order.id} por ${clp(order.total)}`,
+        ...order.lines.map((l) => `- ${l.quantity} x ${l.title}`),
+        '',
+        `${a.firstName} ${a.lastName} · ${a.phone} · ${order.email}`,
+        `${a.street} ${a.number}${a.complement ? `, ${a.complement}` : ''}, ${order.comuna}, ${order.region}`,
+        '',
+        `Revisa el comprobante y confirma el pago en ${siteUrl()}/cuenta, pestaña Transferencias.`,
+      ].join('\n'),
     }),
   });
   if (!response.ok) {

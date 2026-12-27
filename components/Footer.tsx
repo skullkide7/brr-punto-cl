@@ -16,7 +16,7 @@ export default function Footer() {
           <p className="text-sm">
             Whatsapp: +56949610802 · Chile
             <br />
-            contacto@brr.cl · www.brr.cl
+            contacto@delucco.cl · www.brr.cl
           </p>
         </div>
 
