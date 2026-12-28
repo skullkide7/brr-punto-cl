@@ -14,7 +14,7 @@ export default function Footer() {
           <h2 className="text-xl font-black">Únete a nuestra lista</h2>
           <p className="text-sm">Descuentos exclusivos y acceso anticipado a nuevos productos.</p>
           <p className="text-sm">
-            Whatsapp: +56949610802 · Chile
+            Whatsapp: +56937056826 · Chile
             <br />
             contacto@delucco.cl · www.brr.cl
           </p>
