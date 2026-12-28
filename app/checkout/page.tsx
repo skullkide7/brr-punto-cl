@@ -216,6 +216,8 @@ export default function CheckoutPage() {
                       <strong>pagarás {formatCLP(total + getSurcharge(method, total))} en total por tu pedido</strong>.
                     </>
                   )}
+                  {' '}
+                  Confirmación automática tras el pago.
                 </p>
               </div>
             ))}
