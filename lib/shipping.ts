@@ -32,6 +32,23 @@ function priceWithIva(priceNet: number): number {
 }
 
 /**
+ * Sobre 3 bolsas de 6kg (18kg) un pedido a una comuna de despacho mismo día (RM)
+ * deja de cotizarse con la tarifa plana por comuna y pasa a una tarifa única por
+ * peso, igual para las 46 comunas: 20-60kg, 60-100kg y sobre 100kg.
+ */
+const BULK_SAME_DAY_THRESHOLD_KG = 18;
+const BULK_SAME_DAY_TIERS: { maxKg: number; priceNet: number }[] = [
+  { maxKg: 60, priceNet: 3500 },
+  { maxKg: 100, priceNet: 3900 },
+  { maxKg: Infinity, priceNet: 5000 },
+];
+
+function bulkSameDayPriceNet(totalWeightKg: number): number {
+  const tier = BULK_SAME_DAY_TIERS.find((t) => totalWeightKg <= t.maxKg);
+  return (tier ?? BULK_SAME_DAY_TIERS[BULK_SAME_DAY_TIERS.length - 1]).priceNet;
+}
+
+/**
  * L&G Solutions no tiene un endpoint de cotización: el precio de despacho
  * se calcula localmente a partir de las tarifas que entregó L&G/Delucco
  * (lib/shipping-zones.ts), agregando el 19% de IVA.
@@ -46,8 +63,15 @@ export function quoteShipping(
     return { ok: false, error: 'No tenemos tarifa de despacho para esa comuna.' };
   }
 
-  const kgIndex = Math.min(Math.max(Math.ceil(totalWeightKg), 1), zone.pricesNet.length) - 1;
-  const priceNet = zone.pricesNet[kgIndex];
+  const isBulkSameDay = zone.tipoEnvio === 'same_day' && totalWeightKg > BULK_SAME_DAY_THRESHOLD_KG;
+
+  let priceNet: number;
+  if (isBulkSameDay) {
+    priceNet = bulkSameDayPriceNet(totalWeightKg);
+  } else {
+    const kgIndex = Math.min(Math.max(Math.ceil(totalWeightKg), 1), zone.pricesNet.length) - 1;
+    priceNet = zone.pricesNet[kgIndex];
+  }
 
   const rate: ShippingRate =
     zone.tipoEnvio === 'same_day'
