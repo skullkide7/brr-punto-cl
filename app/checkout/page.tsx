@@ -58,7 +58,6 @@ export default function CheckoutPage() {
   const [paying, setPaying] = useState<PaymentMethod | 'transferencia_directa' | null>(null);
   const [payError, setPayError] = useState('');
   const total = subtotal - discountAmount + (shippingRate?.price ?? 0);
-  const taxAmount = Math.round(total - total / 1.19);
 
   async function handleApplyDiscount(e: FormEvent) {
     e.preventDefault();
@@ -330,7 +329,7 @@ export default function CheckoutPage() {
                 <span className="text-4xl font-black">{formatCLP(total)}</span>
               </div>
             </div>
-            <p className="text-right text-sm opacity-60">Incluye {formatCLP(taxAmount)} de impuestos</p>
+            <p className="text-right text-sm opacity-60">IVA incluido</p>
             <p className="mt-1 text-right text-sm opacity-60">
               No incluye el recargo del medio de pago que elijas.
             </p>
