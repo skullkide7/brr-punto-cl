@@ -7,8 +7,9 @@ import Footer from './Footer';
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isCheckout = pathname?.startsWith('/checkout');
+  const isQuotePrint = pathname?.startsWith('/cuenta/cotizaciones/');
 
-  if (isCheckout) {
+  if (isCheckout || isQuotePrint) {
     return <main>{children}</main>;
   }
 

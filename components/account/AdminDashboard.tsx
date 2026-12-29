@@ -6,8 +6,9 @@ import AdminDiscountsPanel from './AdminDiscountsPanel';
 import AdminSalesPanel from './AdminSalesPanel';
 import AdminTransfersPanel from './AdminTransfersPanel';
 import AdminRafflePanel from './AdminRafflePanel';
+import AdminQuotesPanel from './AdminQuotesPanel';
 
-type Tab = 'transferencias' | 'descuentos' | 'ventas' | 'sorteo';
+type Tab = 'transferencias' | 'descuentos' | 'ventas' | 'sorteo' | 'cotizaciones';
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>('ventas');
@@ -32,6 +33,7 @@ export default function AdminDashboard() {
             ['transferencias', 'Transferencias'],
             ['descuentos', 'Códigos de descuento'],
             ['sorteo', 'Sorteo mensual'],
+            ['cotizaciones', 'Cotizaciones'],
           ] as [Tab, string][]
         ).map(([value, label]) => (
           <button
@@ -61,6 +63,11 @@ export default function AdminDashboard() {
       {tab === 'sorteo' && (
         <div className="mx-auto max-w-3xl">
           <AdminRafflePanel />
+        </div>
+      )}
+      {tab === 'cotizaciones' && (
+        <div className="mx-auto max-w-3xl">
+          <AdminQuotesPanel />
         </div>
       )}
     </section>
