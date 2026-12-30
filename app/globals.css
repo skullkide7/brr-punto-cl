@@ -107,3 +107,15 @@ body {
 .product-description strong {
   font-weight: 800;
 }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color-adjust: exact;
+  }
+}

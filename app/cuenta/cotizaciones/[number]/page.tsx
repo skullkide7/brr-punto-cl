@@ -65,7 +65,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           </div>
         </header>
 
-        <div className="mb-6 grid grid-cols-2 gap-4">
+        <div className="mb-6 grid grid-cols-2 gap-4 print:break-inside-avoid-page">
           <div className={box}>
             <div className="bg-sage/15 px-3 py-2 text-xs font-bold uppercase tracking-wide">Cliente</div>
             <div className="space-y-1 px-3 py-3 text-sm">
@@ -103,7 +103,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
         </p>
 
         <h2 className="mb-2 text-lg font-black">Detalle de la cotización</h2>
-        <table className="mb-4 w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
+        <table className="mb-4 w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:break-inside-avoid-page">
           <thead className="bg-sage/15">
             <tr>
               <th className={th}>Producto</th>
@@ -151,7 +151,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
         </table>
 
         <h2 className="mb-2 text-lg font-black">Condiciones comerciales</h2>
-        <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
+        <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:break-inside-avoid-page">
           <tbody>
             <tr className="border-b border-foreground/20">
               <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Pedido mínimo</td>
@@ -231,8 +231,8 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             beneficios: [
               'Mezcla vegetal: alternativa de origen vegetal a las arenas minerales.',
               'Aglomeración superior: grumos firmes, limpieza rápida.',
-              'Control de olores: neutraliza y captura los olores.',
-              'Bajo polvo: menos polvo al verter y al limpiar.',
+              'Control de olores: 100% libre de olores.',
+              'Bajo polvo: 100% libre de polvo.',
               'Bajo arrastre: menos arena por la casa.',
               'No se pega a la bandeja: cambio completo más rápido.',
             ],
@@ -246,7 +246,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             ],
           },
         ].map((p) => (
-          <div key={p.n} className={`mb-4 overflow-hidden ${box}`}>
+          <div key={p.n} className={`mb-4 overflow-hidden print:break-inside-avoid-page ${box}`}>
             <div className="bg-foreground px-3 py-2 text-sm font-bold text-background">
               {p.n} · {p.title}
             </div>
@@ -285,19 +285,8 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           <li>Realice la transferencia a la cuenta indicada abajo y envíe el comprobante.</li>
         </ol>
 
-        <h2 className="mb-2 text-lg font-black">Aceptación del cliente</h2>
-        <table className="mb-6 w-full table-fixed border-collapse text-sm">
-          <tbody>
-            <tr>
-              <td className="h-20 border border-foreground/20 px-3 py-2 align-bottom">Nombre y RUT</td>
-              <td className="h-20 border border-foreground/20 px-3 py-2 align-bottom">Firma y timbre</td>
-              <td className="h-20 border border-foreground/20 px-3 py-2 align-bottom">Fecha</td>
-            </tr>
-          </tbody>
-        </table>
-
         <h2 className="mb-2 text-lg font-black">Datos para transferencia bancaria</h2>
-        <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
+        <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:break-inside-avoid-page">
           <tbody>
             <tr className="border-b border-foreground/20">
               <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Titular</td>
