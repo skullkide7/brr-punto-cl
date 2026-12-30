@@ -228,7 +228,7 @@ export default function CheckoutPage() {
                 aria-describedby="nota-transferencia-directa"
                 className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {paying === 'transferencia_directa' ? 'Preparando tus datos…' : 'Transferencia directa sin costo'}
+                {paying === 'transferencia_directa' ? 'Preparando tus datos…' : 'Transferencia sin recargo'}
               </button>
               <p id="nota-transferencia-directa" className="mt-2 text-center text-xs opacity-80">
                 Sin recargo{canPay && <>: <strong>pagarás {formatCLP(total)} en total por tu pedido</strong></>}. Te mostraremos los datos de
