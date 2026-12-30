@@ -48,14 +48,14 @@ export default async function QuotePrintPage({ params }: { params: { number: str
   const { client, lines, shipping, totals } = quote;
 
   return (
-    <div className="mx-auto max-w-3xl bg-white px-8 py-10 text-foreground print:max-w-none print:px-0 print:py-0">
+    <div className="mx-auto max-w-3xl bg-white px-8 py-10 text-foreground print:max-w-none print:px-1 print:py-0">
       <PrintQuoteButton />
 
       {/* Página 1 */}
       <section className="break-after-page">
         <header className="mb-6 flex items-start justify-between border-b border-foreground/20 pb-4">
           <div>
-            <img src="/images/brr-logo.png" alt="Brr" className="h-16 w-auto" />
+            <img src="/images/brr-logo.png" alt="Brr" className="h-28 w-auto" />
           </div>
           <div className="text-right">
             <h1 className="text-3xl font-black">Cotización</h1>
