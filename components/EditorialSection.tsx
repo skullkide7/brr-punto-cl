@@ -45,7 +45,7 @@ export default function EditorialSection({
           <Link
             href={`/products/${productHandle}`}
             className="btn w-fit"
-            style={{ backgroundColor: textColor, color: background, border: `1px solid ${textColor}` }}
+            style={{ backgroundColor: '#FFFFFF', color: background, border: '1px solid #FFFFFF' }}
           >
             {buttonLabel}
           </Link>
