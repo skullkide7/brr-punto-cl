@@ -59,7 +59,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           </div>
           <div className="text-right">
             <h1 className="text-3xl font-black">Cotización</h1>
-            <p className="text-sm opacity-70">Arenas sanitarias para gatos · Tiendas y distribuidores</p>
+            <p className="text-sm opacity-70">Productos sanitarios orgánicos y premium para felinos</p>
             <p className="mt-2 text-sm font-bold">N.º COT-{quote.number}</p>
             <p className="text-xs opacity-70">Fecha de emisión: {formatDateCL(quote.createdAt)}</p>
           </div>
