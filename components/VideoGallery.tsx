@@ -1,7 +1,7 @@
 const videos = [
   '/videos/gallery-1.mp4',
   '/videos/gallery-2.mp4',
-  '/videos/gallery-3.mp4',
+  '/videos/gallery-4.mp4',
 ];
 
 export default function VideoGallery() {
