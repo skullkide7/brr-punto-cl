@@ -49,9 +49,6 @@ export default function AdminQuotesPanel() {
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [loadingList, setLoadingList] = useState(true);
 
-  const [recalculating, setRecalculating] = useState(false);
-  const [recalculateMessage, setRecalculateMessage] = useState('');
-
   const loadQuotes = useCallback(async () => {
     setLoadingList(true);
     const data = await fetch('/api/admin/quotes', { cache: 'no-store' }).then((r) => r.json());
@@ -62,27 +59,6 @@ export default function AdminQuotesPanel() {
   useEffect(() => {
     loadQuotes();
   }, [loadQuotes]);
-
-  async function handleRecalculateShipping() {
-    setRecalculating(true);
-    setRecalculateMessage('');
-    try {
-      const response = await fetch('/api/admin/quotes/recalculate-shipping', { method: 'POST' });
-      const data = await response.json();
-      if (!data.ok) {
-        setRecalculateMessage(data.error ?? 'No se pudo actualizar el despacho.');
-        return;
-      }
-      setRecalculateMessage(
-        data.updated > 0
-          ? `Se actualizaron ${data.updated} de ${data.total} cotizaciones.`
-          : 'Todas las cotizaciones ya tenían el texto de despacho actualizado.'
-      );
-      loadQuotes();
-    } finally {
-      setRecalculating(false);
-    }
-  }
 
   function updateClient<K extends keyof typeof emptyClient>(key: K, value: string) {
     setClient((c) => ({ ...c, [key]: value }));
@@ -237,20 +213,7 @@ export default function AdminQuotesPanel() {
       </form>
 
       <div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-black">Historial de cotizaciones</h2>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleRecalculateShipping}
-              disabled={recalculating}
-              className="btn btn-outline px-4 py-2 text-xs disabled:opacity-50"
-            >
-              {recalculating ? 'Actualizando…' : 'Actualizar texto de despacho antiguo'}
-            </button>
-          </div>
-        </div>
-        {recalculateMessage && <p className="mb-3 text-sm opacity-70">{recalculateMessage}</p>}
+        <h2 className="mb-3 text-lg font-black">Historial de cotizaciones</h2>
         {loadingList ? (
           <p className="text-sm opacity-60">Cargando…</p>
         ) : quotes.length === 0 ? (

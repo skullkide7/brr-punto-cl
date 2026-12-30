@@ -177,8 +177,9 @@ export default async function QuotePrintPage({ params }: { params: { number: str
         </table>
       </section>
 
-      {/* Página 2: características de las arenas (fija, no depende de la selección) */}
-      <section className="break-after-page">
+      {/* Página 2 en adelante: características de las arenas + cómo confirmar el pedido,
+          fluyen una tras otra para aprovechar el espacio en blanco en vez de forzar una página nueva. */}
+      <section>
         <h2 className="mb-1 text-lg font-black">Características de nuestras arenas</h2>
         <p className="mb-4 text-sm opacity-70">
           Las tres son aglomerantes, sin fragancias añadidas y vienen en bolsa con asa de 6 kg netos.
@@ -271,11 +272,10 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           </div>
         ))}
 
-        <p className="text-sm">A solicitud enviamos fichas técnicas, hojas de seguridad (MSDS) y disponibilidad de stock.</p>
-      </section>
+        <p className="mb-6 text-sm">
+          A solicitud enviamos fichas técnicas, hojas de seguridad (MSDS) y disponibilidad de stock.
+        </p>
 
-      {/* Página 3 */}
-      <section>
         <h2 className="mb-2 text-lg font-black">Cómo confirmar el pedido</h2>
         <ol className="mb-6 list-decimal space-y-1 pl-5 text-sm">
           <li>
