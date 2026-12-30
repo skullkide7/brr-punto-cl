@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Nunito } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/lib/cart-context';
@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   title: 'BRR — Detalles que lo hacen ronronear',
   description:
     'Arena sanitaria natural a base de tofu, cassava y bentonita premium para gatos. Formula de alto rendimiento, amigable con tu gato y con el planeta.',
+};
+
+export const viewport: Viewport = {
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
