@@ -39,8 +39,8 @@ export default function HomePage() {
       <EditorialSection
         image={bentonita.image}
         caption="Bentonita"
-        heading="Ligera, aglomerante y sin fragancia"
-        text="Nuestra arena de bentonita se aglomera al instante y controla el olor sin perfumes agresivos para tu gato."
+        heading="Simplicidad natural que tu gato amará"
+        text="100% bentonita natural, ligera y de aglomeración instantánea: grumos firmes que se retiran solos, dejando el resto del arenero intacto. Sin fragancias ni químicos añadidos — solo el cuidado simple y natural que tu gato merece, día a día."
         buttonLabel="Comprar Bentonita"
         productHandle={bentonita.handle}
         mediaPosition="left"
@@ -51,8 +51,8 @@ export default function HomePage() {
       <EditorialSection
         image={premium.image}
         caption="Premium"
-        heading="Control de olores y ultra bajo polvo"
-        text="Con carbón activado para la máxima absorción de olores y una experiencia premium en cada detalle."
+        heading="La experiencia premium para el hogar más exigente"
+        text="Con carbón activado para un control de olores realmente efectivo y una aglomeración resistente que no se deshace, Premium mantiene tu casa fresca por más tiempo. Ultra bajo polvo, sin perfume y de rendimiento equilibrado: el máximo nivel de cuidado, en cada detalle."
         buttonLabel="Comprar Premium"
         productHandle={premium.handle}
         mediaPosition="right"
@@ -63,8 +63,8 @@ export default function HomePage() {
       <EditorialSection
         image={tofu.image}
         caption="Tofu y Cassava"
-        heading="Mezcla vegetal, natural y sostenible"
-        text="Elaborada con tofu y cassava, se aglomera al instante y cuida a tu gato y al planeta."
+        heading="La alternativa vegetal que cuida a tu gato y al planeta"
+        text="Elaborada con tofu y cassava, se aglomera al instante y es 100% libre de olores y de polvo: un ambiente limpio, sin rastro. No se adhiere a la bandeja, así que cada cambio es rápido y sin complicaciones — calidad premium, de origen vegetal y sostenible."
         buttonLabel="Comprar Tofu"
         productHandle={tofu.handle}
         mediaPosition="left"
