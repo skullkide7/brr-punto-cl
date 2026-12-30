@@ -59,9 +59,9 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           </div>
           <div className="text-right">
             <h1 className="text-3xl font-black">Cotización</h1>
-            <p className="text-sm opacity-70">Productos sanitarios orgánicos y premium para felinos</p>
+            <p className="text-sm text-foreground/70">Productos sanitarios orgánicos y premium para felinos</p>
             <p className="mt-2 text-sm font-bold">N.º COT-{quote.number}</p>
-            <p className="text-xs opacity-70">Fecha de emisión: {formatDateCL(quote.createdAt)}</p>
+            <p className="text-xs text-foreground/70">Fecha de emisión: {formatDateCL(quote.createdAt)}</p>
           </div>
         </header>
 
@@ -118,7 +118,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
               <tr key={line.varietyId} className="border-t border-foreground/20">
                 <td className={td}>
                   <span className="font-bold">{line.title}</span>
-                  <span className="block text-xs opacity-70">{line.subtitle}</span>
+                  <span className="block text-xs text-foreground/70">{line.subtitle}</span>
                 </td>
                 <td className={td}>{line.ean || '—'}</td>
                 <td className={`${td} ${num}`}>{line.quantity}</td>
@@ -231,7 +231,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
       {/* Página final: características de las arenas, material de referencia que no cambia según la cotización. */}
       <section>
         <h2 className="mb-1 text-lg font-black">Características de nuestras arenas</h2>
-        <p className="mb-3 text-sm opacity-70 print:mb-2">
+        <p className="mb-3 text-sm text-foreground/70 print:mb-2">
           Las tres son aglomerantes, sin fragancias añadidas y vienen en bolsa con asa de 6 kg netos.
         </p>
 
@@ -303,7 +303,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             </div>
             <div className="grid grid-cols-2 gap-3 p-2.5 text-sm print:text-xs">
               <div>
-                <p className="mb-1 text-xs font-bold uppercase tracking-wide opacity-70">Beneficios</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground/70">Beneficios</p>
                 <ul className="list-disc space-y-0.5 pl-4">
                   {p.beneficios.map((b) => (
                     <li key={b}>{b}</li>
@@ -311,7 +311,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
                 </ul>
               </div>
               <div>
-                <p className="mb-1 text-xs font-bold uppercase tracking-wide opacity-70">Información técnica</p>
+                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground/70">Información técnica</p>
                 <ul className="space-y-0.5">
                   {p.tecnica.map((t) => (
                     <li key={t}>{t}</li>
