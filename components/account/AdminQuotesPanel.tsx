@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import ShippingCalculator from '@/components/ShippingCalculator';
+import { communes } from '@/lib/communes';
 import { formatCLP } from '@/lib/format';
+import type { SavedClient } from '@/lib/clients';
 import type { Quote, QuoteVarietyId } from '@/lib/quotes';
 
 const VARIETIES: { id: QuoteVarietyId; title: string }[] = [
@@ -33,6 +35,9 @@ function formatDate(iso: string): string {
 }
 
 export default function AdminQuotesPanel() {
+  const [clients, setClients] = useState<SavedClient[]>([]);
+  const [selectedRut, setSelectedRut] = useState('');
+
   const [client, setClient] = useState(emptyClient);
   const [region, setRegion] = useState('');
   const [communeId, setCommuneId] = useState<number | null>(null);
@@ -46,6 +51,9 @@ export default function AdminQuotesPanel() {
   const [error, setError] = useState('');
   const [lastQuote, setLastQuote] = useState<Quote | null>(null);
 
+  const [savingClient, setSavingClient] = useState(false);
+  const [clientMessage, setClientMessage] = useState('');
+
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [loadingList, setLoadingList] = useState(true);
 
@@ -56,12 +64,87 @@ export default function AdminQuotesPanel() {
     setLoadingList(false);
   }, []);
 
+  const loadClients = useCallback(async () => {
+    const data = await fetch('/api/admin/clients', { cache: 'no-store' }).then((r) => r.json());
+    if (data.ok) setClients(data.clients);
+  }, []);
+
   useEffect(() => {
     loadQuotes();
-  }, [loadQuotes]);
+    loadClients();
+  }, [loadQuotes, loadClients]);
 
   function updateClient<K extends keyof typeof emptyClient>(key: K, value: string) {
     setClient((c) => ({ ...c, [key]: value }));
+  }
+
+  function resetClientForm() {
+    setClient(emptyClient);
+    setRegion('');
+    setCommuneId(null);
+  }
+
+  function handleSelectClient(rut: string) {
+    setSelectedRut(rut);
+    setClientMessage('');
+    if (!rut) {
+      resetClientForm();
+      return;
+    }
+    const found = clients.find((c) => c.rut === rut);
+    if (!found) return;
+    setClient({
+      razonSocial: found.razonSocial,
+      rut: found.rut,
+      giro: found.giro,
+      contacto: found.contacto,
+      telefono: found.telefono,
+      correo: found.correo,
+      direccion: found.direccion,
+    });
+    setRegion(found.region);
+    setCommuneId(found.comunaId);
+  }
+
+  async function handleSaveClient() {
+    setClientMessage('');
+    if (!client.razonSocial.trim() || !client.rut.trim()) {
+      setClientMessage('Completa al menos la razón social y el RUT para guardar el cliente.');
+      return;
+    }
+    if (communeId === null) {
+      setClientMessage('Elige la comuna de despacho del cliente.');
+      return;
+    }
+    const commune = communes.find((c) => c.id === communeId);
+    if (!commune) {
+      setClientMessage('Comuna inválida.');
+      return;
+    }
+
+    setSavingClient(true);
+    try {
+      const response = await fetch('/api/admin/clients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...client,
+          comunaId: communeId,
+          comunaName: commune.name,
+          region: commune.region,
+        }),
+      });
+      const data = await response.json();
+      if (!data.ok) {
+        setClientMessage(data.error ?? 'No se pudo guardar el cliente.');
+        return;
+      }
+      setClientMessage(`Cliente "${data.client.razonSocial}" guardado.`);
+      setSelectedRut(data.client.rut);
+      loadClients();
+    } finally {
+      setSavingClient(false);
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -93,11 +176,11 @@ export default function AdminQuotesPanel() {
         return;
       }
       setLastQuote(data.quote);
-      setClient(emptyClient);
-      setRegion('');
-      setCommuneId(null);
+      setSelectedRut('');
+      resetClientForm();
       setQuantities({ bentonita: '', premium: '', tofu: '' });
       loadQuotes();
+      loadClients();
     } finally {
       setSaving(false);
     }
@@ -107,7 +190,20 @@ export default function AdminQuotesPanel() {
     <div className="flex flex-col gap-10">
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div>
-          <h2 className="mb-3 text-lg font-black">Datos del cliente</h2>
+          <h2 className="mb-3 text-lg font-black">Cliente</h2>
+          <select
+            className={`${INPUT} mb-3`}
+            value={selectedRut}
+            onChange={(e) => handleSelectClient(e.target.value)}
+          >
+            <option value="">— Cliente nuevo —</option>
+            {clients.map((c) => (
+              <option key={c.rut} value={c.rut}>
+                {c.razonSocial} ({c.rut})
+              </option>
+            ))}
+          </select>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
               className={INPUT}
@@ -118,7 +214,7 @@ export default function AdminQuotesPanel() {
             />
             <input
               className={INPUT}
-              placeholder="RUT (opcional)"
+              placeholder="RUT de la empresa (ej. 76.543.210-K)"
               value={client.rut}
               onChange={(e) => updateClient('rut', e.target.value)}
             />
@@ -170,6 +266,18 @@ export default function AdminQuotesPanel() {
               onCommuneChange={setCommuneId}
             />
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleSaveClient}
+            disabled={savingClient}
+            className="btn btn-outline px-4 py-2 text-xs disabled:opacity-50"
+          >
+            {savingClient ? 'Guardando…' : 'Guardar cliente'}
+          </button>
+          {clientMessage && <p className="text-xs opacity-70">{clientMessage}</p>}
         </div>
 
         <div>

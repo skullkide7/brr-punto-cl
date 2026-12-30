@@ -1,6 +1,7 @@
 import { getRedis } from './redis';
 import { getZoneById } from './shipping-zones';
 import { quoteShipping } from './shipping';
+import { saveClient } from './clients';
 
 const IVA_RATE = 0.19;
 
@@ -141,11 +142,13 @@ export async function createQuote(input: QuoteInput): Promise<Quote> {
   const iva = Math.round(net * IVA_RATE);
   const total = net + iva;
 
+  const client = { ...input.client, comunaName: zone.comuna, region: zone.region };
+
   const number = await nextQuoteNumber();
   const quote: Quote = {
     number,
     createdAt: new Date().toISOString(),
-    client: { ...input.client, comunaName: zone.comuna, region: zone.region },
+    client,
     lines,
     shipping: {
       label: `Despacho a ${zone.comuna} de ${totalBags} bolsa${totalBags === 1 ? '' : 's'} por ${weightKg} kg`,
@@ -156,6 +159,8 @@ export async function createQuote(input: QuoteInput): Promise<Quote> {
   };
 
   await requireQuotesRedis().hset(QUOTES_KEY, { [String(number)]: quote });
+  // Guarda o actualiza el cliente (identificado por su RUT) para que quede seleccionable en la próxima cotización.
+  await saveClient(client);
   return quote;
 }
 
