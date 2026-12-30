@@ -151,7 +151,7 @@ export async function createQuote(input: QuoteInput): Promise<Quote> {
     client,
     lines,
     shipping: {
-      label: `Despacho a ${zone.comuna} de ${totalBags} bolsa${totalBags === 1 ? '' : 's'} por ${weightKg} kg`,
+      label: `Despacho a ${zone.comuna} de ${totalBags} bolsa${totalBags === 1 ? '' : 's'} (${weightKg}kg)`,
       net: shippingNet,
       tipoEnvio: zone.tipoEnvio,
     },
@@ -180,7 +180,7 @@ export async function getQuote(number: number): Promise<Quote | null> {
 }
 
 /**
- * Recalcula la etiqueta de despacho ("Despacho a <comuna> de N bolsas por M kg") de las
+ * Recalcula la etiqueta de despacho ("Despacho a <comuna> de N bolsas (Mkg)") de las
  * cotizaciones ya guardadas, para las que se crearon antes de que ese formato existiera.
  * No vuelve a cotizar el despacho (su precio no cambia): solo reescribe el texto, a partir
  * de las cantidades que ya tiene guardadas la propia cotización.
@@ -193,7 +193,7 @@ export async function recalculateShippingLabels(): Promise<{ updated: number; to
   for (const quote of quotes) {
     const totalBags = quote.lines.reduce((sum, l) => sum + l.quantity, 0);
     const weightKg = totalBags * 6;
-    const newLabel = `Despacho a ${quote.client.comunaName} de ${totalBags} bolsa${totalBags === 1 ? '' : 's'} por ${weightKg} kg`;
+    const newLabel = `Despacho a ${quote.client.comunaName} de ${totalBags} bolsa${totalBags === 1 ? '' : 's'} (${weightKg}kg)`;
     if (quote.shipping.label === newLabel) continue;
 
     await redis.hset(QUOTES_KEY, {
