@@ -68,8 +68,8 @@ export default function HomePage() {
         buttonLabel="Comprar Tofu"
         productHandle={tofu.handle}
         mediaPosition="left"
-        background="#A0DCB6"
-        textColor="#3A5238"
+        background="#6D8B6A"
+        textColor="#FAF4EC"
       />
 
       <section className="bg-foreground px-6 py-16 text-center text-background">
