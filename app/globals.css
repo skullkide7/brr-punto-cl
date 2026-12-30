@@ -113,6 +113,11 @@ body {
     margin: 18mm 16mm;
   }
 
+  html,
+  body {
+    background: #fff;
+  }
+
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

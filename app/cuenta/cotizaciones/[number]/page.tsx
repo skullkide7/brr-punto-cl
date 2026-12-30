@@ -231,7 +231,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
       {/* Página final: características de las arenas, material de referencia que no cambia según la cotización. */}
       <section>
         <h2 className="mb-1 text-lg font-black">Características de nuestras arenas</h2>
-        <p className="mb-4 text-sm opacity-70">
+        <p className="mb-3 text-sm opacity-70 print:mb-2">
           Las tres son aglomerantes, sin fragancias añadidas y vienen en bolsa con asa de 6 kg netos.
         </p>
 
@@ -297,14 +297,14 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             ],
           },
         ].map((p) => (
-          <div key={p.n} className={`mb-4 overflow-hidden print:break-inside-avoid-page ${box}`}>
-            <div className="bg-foreground px-3 py-2 text-sm font-bold text-background">
+          <div key={p.n} className={`mb-3 overflow-hidden print:break-inside-avoid-page ${box}`}>
+            <div className="bg-foreground px-3 py-1.5 text-sm font-bold text-background">
               {p.n} · {p.title}
             </div>
-            <div className="grid grid-cols-2 gap-4 p-3 text-sm">
+            <div className="grid grid-cols-2 gap-3 p-2.5 text-sm print:text-xs">
               <div>
                 <p className="mb-1 text-xs font-bold uppercase tracking-wide opacity-70">Beneficios</p>
-                <ul className="list-disc space-y-1 pl-4">
+                <ul className="list-disc space-y-0.5 pl-4">
                   {p.beneficios.map((b) => (
                     <li key={b}>{b}</li>
                   ))}
@@ -312,7 +312,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
               </div>
               <div>
                 <p className="mb-1 text-xs font-bold uppercase tracking-wide opacity-70">Información técnica</p>
-                <ul className="space-y-1">
+                <ul className="space-y-0.5">
                   {p.tecnica.map((t) => (
                     <li key={t}>{t}</li>
                   ))}
@@ -321,10 +321,6 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             </div>
           </div>
         ))}
-
-        <p className="text-sm">
-          A solicitud enviamos fichas técnicas, hojas de seguridad (MSDS) y disponibilidad de stock.
-        </p>
       </section>
     </div>
   );
