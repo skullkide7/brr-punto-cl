@@ -5,7 +5,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: '#FAF4EC',
+        background: '#FFFFFF',
         foreground: '#3A5238',
         sage: '#6D8B6A',
         tan: '#DCC2A0',
