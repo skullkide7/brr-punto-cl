@@ -32,7 +32,7 @@ function firstName(contacto: string): string {
   return contacto.trim().split(/\s+/)[0] || contacto;
 }
 
-const box = 'rounded-xl border border-foreground/20';
+const box = 'rounded-xl border border-foreground/20 print:rounded-none';
 const th = 'px-3 py-2 text-left text-xs font-bold uppercase tracking-wide';
 const td = 'px-3 py-2 align-top';
 const num = 'text-right tabular-nums';
@@ -103,7 +103,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
         </p>
 
         <h2 className="mb-2 text-lg font-black">Detalle de la cotización</h2>
-        <table className="mb-4 w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:break-inside-avoid-page">
+        <table className="mb-4 w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:break-inside-avoid-page print:overflow-visible print:rounded-none">
           <thead className="bg-sage/15">
             <tr>
               <th className={th}>Producto</th>
@@ -152,7 +152,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
 
         <div className="mb-6 print:break-inside-avoid-page">
           <h2 className="mb-2 text-lg font-black">Condiciones comerciales</h2>
-          <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
+          <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:overflow-visible print:rounded-none">
             <tbody>
               <tr className="border-b border-foreground/20">
                 <td className="w-48 px-3 py-2 font-bold">Pedido mínimo</td>
@@ -191,7 +191,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
 
         <div className="print:break-inside-avoid-page">
           <h2 className="mb-2 text-lg font-black">Datos para transferencia bancaria</h2>
-          <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
+          <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:overflow-visible print:rounded-none">
             <tbody>
               <tr className="border-b border-foreground/20">
                 <td className="w-56 px-3 py-2 font-bold">Titular</td>
@@ -297,7 +297,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             ],
           },
         ].map((p) => (
-          <div key={p.n} className={`mb-3 overflow-hidden print:break-inside-avoid-page ${box}`}>
+          <div key={p.n} className={`mb-3 overflow-hidden print:break-inside-avoid-page print:overflow-visible ${box}`}>
             <div className="bg-foreground px-3 py-1.5 text-sm font-bold text-background">
               {p.n} · {p.title}
             </div>
