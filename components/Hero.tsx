@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const VIDEOS = [
-  '/videos/hero-video-3.mp4',
+  '/videos/hero-video-6.mp4',
   '/videos/hero-video-2.mp4',
   '/videos/hero-video-5.mp4',
   '/videos/hero-video-4.mp4',
