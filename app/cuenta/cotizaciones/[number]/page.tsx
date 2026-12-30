@@ -67,7 +67,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
 
         <div className="mb-6 grid grid-cols-2 gap-4">
           <div className={box}>
-            <div className="bg-tan/40 px-3 py-2 text-xs font-bold uppercase tracking-wide">Cliente</div>
+            <div className="bg-sage/15 px-3 py-2 text-xs font-bold uppercase tracking-wide">Cliente</div>
             <div className="space-y-1 px-3 py-3 text-sm">
               <p>Razón social: {client.razonSocial}</p>
               <p>RUT: {client.rut || ''}</p>
@@ -81,7 +81,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             </div>
           </div>
           <div className={box}>
-            <div className="bg-tan/40 px-3 py-2 text-xs font-bold uppercase tracking-wide">Proveedor</div>
+            <div className="bg-sage/15 px-3 py-2 text-xs font-bold uppercase tracking-wide">Proveedor</div>
             <div className="space-y-1 px-3 py-3 text-sm">
               <p>Razón social: {COMPANY.razonSocial}</p>
               <p>RUT: {COMPANY.rut}</p>
@@ -104,7 +104,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
 
         <h2 className="mb-2 text-lg font-black">Detalle de la cotización</h2>
         <table className="mb-4 w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
-          <thead className="bg-tan/40">
+          <thead className="bg-sage/15">
             <tr>
               <th className={th}>Producto</th>
               <th className={th}>Código EAN-13</th>
@@ -154,15 +154,15 @@ export default async function QuotePrintPage({ params }: { params: { number: str
         <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
           <tbody>
             <tr className="border-b border-foreground/20">
-              <td className="w-48 bg-tan/40 px-3 py-2 font-bold">Pedido mínimo</td>
+              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Pedido mínimo</td>
               <td className="px-3 py-2">10 unidades.</td>
             </tr>
             <tr className="border-b border-foreground/20">
-              <td className="w-48 bg-tan/40 px-3 py-2 font-bold">Vigencia de precios</td>
+              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Vigencia de precios</td>
               <td className="px-3 py-2">{validUntilText(quote.createdAt)}</td>
             </tr>
             <tr className="border-b border-foreground/20">
-              <td className="w-48 bg-tan/40 px-3 py-2 font-bold">Despacho</td>
+              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Despacho</td>
               <td className="px-3 py-2">
                 {shipping.tipoEnvio === 'same_day'
                   ? 'Despacho mismo día dentro de la Región Metropolitana. Valor indicado en el detalle.'
@@ -170,7 +170,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
               </td>
             </tr>
             <tr>
-              <td className="w-48 bg-tan/40 px-3 py-2 font-bold">Forma de pago</td>
+              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Forma de pago</td>
               <td className="px-3 py-2">Transferencia bancaria. El pedido se confirma una vez recibido el pago.</td>
             </tr>
           </tbody>
@@ -300,31 +300,31 @@ export default async function QuotePrintPage({ params }: { params: { number: str
         <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
           <tbody>
             <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-tan/40 px-3 py-2 font-bold">Titular</td>
+              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Titular</td>
               <td className="px-3 py-2">{BANK_ACCOUNT.titular}</td>
             </tr>
             <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-tan/40 px-3 py-2 font-bold">RUT</td>
+              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">RUT</td>
               <td className="px-3 py-2">{BANK_ACCOUNT.rut}</td>
             </tr>
             <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-tan/40 px-3 py-2 font-bold">Banco</td>
+              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Banco</td>
               <td className="px-3 py-2">{BANK_ACCOUNT.banco}</td>
             </tr>
             <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-tan/40 px-3 py-2 font-bold">Tipo de cuenta</td>
+              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Tipo de cuenta</td>
               <td className="px-3 py-2">{BANK_ACCOUNT.tipo}</td>
             </tr>
             <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-tan/40 px-3 py-2 font-bold">N.º de cuenta</td>
+              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">N.º de cuenta</td>
               <td className="px-3 py-2">{BANK_ACCOUNT.numero}</td>
             </tr>
             <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-tan/40 px-3 py-2 font-bold">Correo para comprobante</td>
+              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Correo para comprobante</td>
               <td className="px-3 py-2">{COMPANY.correo}</td>
             </tr>
             <tr>
-              <td className="w-56 bg-tan/40 px-3 py-2 font-bold">Asunto</td>
+              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Asunto</td>
               <td className="px-3 py-2">N.º de cotización y nombre del cliente</td>
             </tr>
           </tbody>
