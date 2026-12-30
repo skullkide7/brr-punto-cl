@@ -110,6 +110,7 @@ export async function createQuote(input: QuoteInput): Promise<Quote> {
 
   const lines: QuoteLine[] = [];
   let weightKg = 0;
+  let totalBags = 0;
   for (const item of input.items) {
     const quantity = Math.floor(Number(item.quantity));
     if (!Number.isFinite(quantity) || quantity <= 0) continue;
@@ -127,6 +128,7 @@ export async function createQuote(input: QuoteInput): Promise<Quote> {
       totalNet: unitPriceNet * quantity,
     });
     weightKg += 6 * quantity;
+    totalBags += quantity;
   }
   if (lines.length === 0) throw new Error('Agrega al menos un producto con cantidad.');
 
@@ -145,7 +147,11 @@ export async function createQuote(input: QuoteInput): Promise<Quote> {
     createdAt: new Date().toISOString(),
     client: { ...input.client, comunaName: zone.comuna, region: zone.region },
     lines,
-    shipping: { label: `Despacho a ${zone.comuna}`, net: shippingNet, tipoEnvio: zone.tipoEnvio },
+    shipping: {
+      label: `Despacho a ${zone.comuna} de ${totalBags} bolsa${totalBags === 1 ? '' : 's'} por ${weightKg} kg`,
+      net: shippingNet,
+      tipoEnvio: zone.tipoEnvio,
+    },
     totals: { net, iva, total },
   };
 
