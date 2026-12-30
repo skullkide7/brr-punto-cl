@@ -54,13 +54,13 @@ export default function CartDrawer() {
       <div
         aria-hidden={!isOpen}
         onClick={closeCart}
-        className={`fixed inset-0 z-50 bg-foreground/30 transition-opacity ${
+        className={`fixed inset-0 z-50 bg-foreground/30 transition-opacity print:hidden ${
           isOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
       <aside
         aria-label="Carrito de compra"
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-background shadow-2xl transition-transform duration-300 ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-background shadow-2xl transition-transform duration-300 print:hidden ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
