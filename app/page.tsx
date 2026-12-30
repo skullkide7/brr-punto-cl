@@ -63,7 +63,7 @@ export default function HomePage() {
       <EditorialSection
         image={tofu.image}
         caption="Tofu y Cassava"
-        heading="La alternativa vegetal que cuida a tu gato y al planeta"
+        heading="Nuestro producto ultra premium que cuida a tu gato, su salud, tu salud y al planeta"
         text="Elaborada con tofu y cassava, se aglomera al instante y es 100% libre de olores y de polvo: un ambiente limpio, sin rastro. No se adhiere a la bandeja, así que cada cambio es rápido y sin complicaciones — calidad premium, de origen vegetal y sostenible."
         buttonLabel="Comprar Tofu"
         productHandle={tofu.handle}
