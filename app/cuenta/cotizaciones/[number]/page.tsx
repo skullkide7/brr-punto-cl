@@ -48,7 +48,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
   const { client, lines, shipping, totals } = quote;
 
   return (
-    <div className="mx-auto max-w-3xl bg-white px-8 py-10 text-foreground print:px-0 print:py-0">
+    <div className="mx-auto max-w-3xl bg-white px-8 py-10 text-foreground print:max-w-none print:px-0 print:py-0">
       <PrintQuoteButton />
 
       {/* Página 1 */}
@@ -150,35 +150,85 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           </tfoot>
         </table>
 
-        <h2 className="mb-2 text-lg font-black">Condiciones comerciales</h2>
-        <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:break-inside-avoid-page">
-          <tbody>
-            <tr className="border-b border-foreground/20">
-              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Pedido mínimo</td>
-              <td className="px-3 py-2">10 unidades.</td>
-            </tr>
-            <tr className="border-b border-foreground/20">
-              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Vigencia de precios</td>
-              <td className="px-3 py-2">{validUntilText(quote.createdAt)}</td>
-            </tr>
-            <tr className="border-b border-foreground/20">
-              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Despacho</td>
-              <td className="px-3 py-2">
-                {shipping.tipoEnvio === 'same_day'
-                  ? 'Despacho mismo día dentro de la Región Metropolitana. Valor indicado en el detalle.'
-                  : 'A todo Chile, sujeto a disponibilidad logística. Plazo estimado: 5 días hábiles. Valor indicado en el detalle.'}
-              </td>
-            </tr>
-            <tr>
-              <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Forma de pago</td>
-              <td className="px-3 py-2">Transferencia bancaria. El pedido se confirma una vez recibido el pago.</td>
-            </tr>
-          </tbody>
-        </table>
+        <div className="mb-6 print:break-inside-avoid-page">
+          <h2 className="mb-2 text-lg font-black">Condiciones comerciales</h2>
+          <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
+            <tbody>
+              <tr className="border-b border-foreground/20">
+                <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Pedido mínimo</td>
+                <td className="px-3 py-2">10 unidades.</td>
+              </tr>
+              <tr className="border-b border-foreground/20">
+                <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Vigencia de precios</td>
+                <td className="px-3 py-2">{validUntilText(quote.createdAt)}</td>
+              </tr>
+              <tr className="border-b border-foreground/20">
+                <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Despacho</td>
+                <td className="px-3 py-2">
+                  {shipping.tipoEnvio === 'same_day'
+                    ? 'Despacho mismo día dentro de la Región Metropolitana. Valor indicado en el detalle.'
+                    : 'A todo Chile, sujeto a disponibilidad logística. Plazo estimado: 5 días hábiles. Valor indicado en el detalle.'}
+                </td>
+              </tr>
+              <tr>
+                <td className="w-48 bg-sage/15 px-3 py-2 font-bold">Forma de pago</td>
+                <td className="px-3 py-2">Transferencia bancaria. El pedido se confirma una vez recibido el pago.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div className="print:break-inside-avoid-page">
+          <h2 className="mb-2 text-lg font-black">Cómo confirmar el pedido</h2>
+          <ol className="mb-6 list-decimal space-y-1 pl-5 text-sm">
+            <li>
+              Responda a {COMPANY.correo} o al WhatsApp {COMPANY.telefono} indicando el número de cotización.
+            </li>
+            <li>Envíe los datos de facturación y la dirección de despacho.</li>
+            <li>Realice la transferencia a la cuenta indicada abajo y envíe el comprobante.</li>
+          </ol>
+        </div>
+
+        <div className="print:break-inside-avoid-page">
+          <h2 className="mb-2 text-lg font-black">Datos para transferencia bancaria</h2>
+          <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm">
+            <tbody>
+              <tr className="border-b border-foreground/20">
+                <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Titular</td>
+                <td className="px-3 py-2">{BANK_ACCOUNT.titular}</td>
+              </tr>
+              <tr className="border-b border-foreground/20">
+                <td className="w-56 bg-sage/15 px-3 py-2 font-bold">RUT</td>
+                <td className="px-3 py-2">{BANK_ACCOUNT.rut}</td>
+              </tr>
+              <tr className="border-b border-foreground/20">
+                <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Banco</td>
+                <td className="px-3 py-2">{BANK_ACCOUNT.banco}</td>
+              </tr>
+              <tr className="border-b border-foreground/20">
+                <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Tipo de cuenta</td>
+                <td className="px-3 py-2">{BANK_ACCOUNT.tipo}</td>
+              </tr>
+              <tr className="border-b border-foreground/20">
+                <td className="w-56 bg-sage/15 px-3 py-2 font-bold">N.º de cuenta</td>
+                <td className="px-3 py-2">{BANK_ACCOUNT.numero}</td>
+              </tr>
+              <tr className="border-b border-foreground/20">
+                <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Correo para comprobante</td>
+                <td className="px-3 py-2">{COMPANY.correo}</td>
+              </tr>
+              <tr>
+                <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Asunto</td>
+                <td className="px-3 py-2">N.º de cotización y nombre del cliente</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p className="text-sm">Agradecemos su interés en Brr y quedamos atentos a sus consultas.</p>
       </section>
 
-      {/* Página 2 en adelante: características de las arenas + cómo confirmar el pedido,
-          fluyen una tras otra para aprovechar el espacio en blanco en vez de forzar una página nueva. */}
+      {/* Página final: características de las arenas, material de referencia que no cambia según la cotización. */}
       <section>
         <h2 className="mb-1 text-lg font-black">Características de nuestras arenas</h2>
         <p className="mb-4 text-sm opacity-70">
@@ -272,54 +322,9 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           </div>
         ))}
 
-        <p className="mb-6 text-sm">
+        <p className="text-sm">
           A solicitud enviamos fichas técnicas, hojas de seguridad (MSDS) y disponibilidad de stock.
         </p>
-
-        <h2 className="mb-2 text-lg font-black">Cómo confirmar el pedido</h2>
-        <ol className="mb-6 list-decimal space-y-1 pl-5 text-sm">
-          <li>
-            Responda a {COMPANY.correo} o al WhatsApp {COMPANY.telefono} indicando el número de cotización.
-          </li>
-          <li>Envíe los datos de facturación y la dirección de despacho.</li>
-          <li>Realice la transferencia a la cuenta indicada abajo y envíe el comprobante.</li>
-        </ol>
-
-        <h2 className="mb-2 text-lg font-black">Datos para transferencia bancaria</h2>
-        <table className="w-full overflow-hidden rounded-xl border border-foreground/20 text-sm print:break-inside-avoid-page">
-          <tbody>
-            <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Titular</td>
-              <td className="px-3 py-2">{BANK_ACCOUNT.titular}</td>
-            </tr>
-            <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">RUT</td>
-              <td className="px-3 py-2">{BANK_ACCOUNT.rut}</td>
-            </tr>
-            <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Banco</td>
-              <td className="px-3 py-2">{BANK_ACCOUNT.banco}</td>
-            </tr>
-            <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Tipo de cuenta</td>
-              <td className="px-3 py-2">{BANK_ACCOUNT.tipo}</td>
-            </tr>
-            <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">N.º de cuenta</td>
-              <td className="px-3 py-2">{BANK_ACCOUNT.numero}</td>
-            </tr>
-            <tr className="border-b border-foreground/20">
-              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Correo para comprobante</td>
-              <td className="px-3 py-2">{COMPANY.correo}</td>
-            </tr>
-            <tr>
-              <td className="w-56 bg-sage/15 px-3 py-2 font-bold">Asunto</td>
-              <td className="px-3 py-2">N.º de cotización y nombre del cliente</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p className="mt-6 text-sm">Agradecemos su interés en Brr y quedamos atentos a sus consultas.</p>
       </section>
     </div>
   );
