@@ -1,5 +1,5 @@
 const videos = [
-  '/videos/gallery-1.mp4',
+  '/videos/gallery-5.mp4',
   '/videos/gallery-2.mp4',
   '/videos/gallery-4.mp4',
 ];
