@@ -44,7 +44,7 @@ export default function HomePage() {
         buttonLabel="Comprar Bentonita"
         productHandle={bentonita.handle}
         mediaPosition="left"
-        background="#FFFFFF"
+        background="#DCC2A0"
         textColor="#3A5238"
       />
 
@@ -56,7 +56,7 @@ export default function HomePage() {
         buttonLabel="Comprar Premium"
         productHandle={premium.handle}
         mediaPosition="right"
-        background="#FFFFFF"
+        background="#A0C0DC"
         textColor="#3A5238"
       />
 
@@ -68,7 +68,7 @@ export default function HomePage() {
         buttonLabel="Comprar Tofu"
         productHandle={tofu.handle}
         mediaPosition="left"
-        background="#FFFFFF"
+        background="#A0DCB6"
         textColor="#3A5238"
       />
 
