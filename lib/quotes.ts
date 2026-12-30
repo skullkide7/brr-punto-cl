@@ -173,3 +173,29 @@ export async function getQuote(number: number): Promise<Quote | null> {
   const quote = await redis.hget<Quote>(QUOTES_KEY, String(number));
   return quote ?? null;
 }
+
+/**
+ * Recalcula la etiqueta de despacho ("Despacho a <comuna> de N bolsas por M kg") de las
+ * cotizaciones ya guardadas, para las que se crearon antes de que ese formato existiera.
+ * No vuelve a cotizar el despacho (su precio no cambia): solo reescribe el texto, a partir
+ * de las cantidades que ya tiene guardadas la propia cotización.
+ */
+export async function recalculateShippingLabels(): Promise<{ updated: number; total: number }> {
+  const quotes = await listQuotes();
+  const redis = requireQuotesRedis();
+  let updated = 0;
+
+  for (const quote of quotes) {
+    const totalBags = quote.lines.reduce((sum, l) => sum + l.quantity, 0);
+    const weightKg = totalBags * 6;
+    const newLabel = `Despacho a ${quote.client.comunaName} de ${totalBags} bolsa${totalBags === 1 ? '' : 's'} por ${weightKg} kg`;
+    if (quote.shipping.label === newLabel) continue;
+
+    await redis.hset(QUOTES_KEY, {
+      [String(quote.number)]: { ...quote, shipping: { ...quote.shipping, label: newLabel } },
+    });
+    updated += 1;
+  }
+
+  return { updated, total: quotes.length };
+}
