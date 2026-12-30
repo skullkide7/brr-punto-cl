@@ -239,6 +239,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           {
             n: '01',
             title: 'Bentonita Natural',
+            image: '/images/productos/brr-bent-6kg.png',
             beneficios: [
               'Bentonita natural: un solo material declarado, fórmula simple.',
               'Buena absorción: ayuda a mantener el arenero seco.',
@@ -259,6 +260,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           {
             n: '02',
             title: 'Bentonita Premium',
+            image: '/images/productos/brr-bent-premium-6kg.png',
             beneficios: [
               'Carbón activado: ayuda a neutralizar los malos olores del arenero.',
               'Aglomeración rápida: grumos firmes que no se deshacen.',
@@ -279,6 +281,7 @@ export default async function QuotePrintPage({ params }: { params: { number: str
           {
             n: '03',
             title: 'Tofu y Cassava',
+            image: '/images/productos/brr-tofu-6kg.png',
             beneficios: [
               'Mezcla vegetal: alternativa de origen vegetal a las arenas minerales.',
               'Aglomeración superior: grumos firmes, limpieza rápida.',
@@ -301,7 +304,10 @@ export default async function QuotePrintPage({ params }: { params: { number: str
             <div className="bg-foreground px-3 py-1.5 text-sm font-bold text-background">
               {p.n} · {p.title}
             </div>
-            <div className="grid grid-cols-2 gap-3 p-2.5 text-sm print:text-xs">
+            <div className="grid grid-cols-[100px_1fr_1fr] gap-3 p-2.5 text-sm print:text-xs">
+              <div className="flex items-center justify-center bg-sage/10 p-2">
+                <img src={p.image} alt={p.title} className="h-auto max-h-28 w-full object-contain" />
+              </div>
               <div>
                 <p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground/70">Beneficios</p>
                 <ul className="list-disc space-y-0.5 pl-4">
