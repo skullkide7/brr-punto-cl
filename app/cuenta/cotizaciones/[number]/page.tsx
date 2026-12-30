@@ -98,8 +98,8 @@ export default async function QuotePrintPage({ params }: { params: { number: str
         <p className="mb-4 text-sm">
           Estimado/a {firstName(client.contacto)}:
           <br />
-          Junto con saludar, presentamos nuestra cotización mayorista de arenas sanitarias aglomerantes Brr, para su
-          venta en tiendas y canales de distribución de productos para mascotas.
+          Junto con saludar, presentamos nuestra cotización mayorista de productos sanitarios orgánicos y premium
+          para felinos BRR, para su venta en tiendas y canales de distribución de productos para mascotas.
         </p>
 
         <h2 className="mb-2 text-lg font-black">Detalle de la cotización</h2>
