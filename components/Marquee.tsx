@@ -13,7 +13,7 @@ export default function Marquee() {
     <div className="overflow-hidden bg-sage py-4">
       <div className="marquee-track">
         {doubled.map((item, i) => (
-          <span key={i} className="px-6 whitespace-nowrap text-lg font-black uppercase" style={{ color: '#FAF4EC' }}>
+          <span key={i} className="px-6 whitespace-nowrap text-lg font-black uppercase" style={{ color: '#FFFFFF' }}>
             {item}
           </span>
         ))}
