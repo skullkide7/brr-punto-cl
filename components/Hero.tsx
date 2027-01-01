@@ -27,7 +27,7 @@ export default function Hero() {
         ))}
       </div>
       <div className="absolute inset-0 bg-background/70" />
-      <div className="relative z-10 mx-auto flex aspect-square w-[92vw] max-w-xl flex-col items-center justify-center gap-4 rounded-full bg-white/60 p-10 text-center sm:max-w-2xl">
+      <div className="absolute inset-0 z-10 m-auto flex aspect-square h-fit w-[92vw] max-w-xl flex-col items-center justify-center gap-4 rounded-full bg-white/60 p-10 text-center sm:max-w-2xl">
         <h1 className="text-3xl font-black leading-tight md:text-5xl">Sabemos que tu gato te lo pidió</h1>
         <p className="text-base font-bold md:text-lg">Arena premium - tu gato tendrá el mejor baño de su barrio.</p>
         <Link
